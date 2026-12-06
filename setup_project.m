@@ -1,0 +1,23 @@
+function setup_project()
+% SETUP_PROJECT Add all project subdirectories to the MATLAB path.
+%   Run this once per MATLAB session from F:\Weir.
+
+rootDir = fileparts(mfilename('fullpath'));
+subDirs = { ...
+    '03_Basic_Hydraulics', ...
+    '04_GVF_Model', ...
+    '05_SaintVenant_Model', ...
+    '06_Weir_Models', ...
+    '07_Validation', ...
+    '08_Research' ...
+};
+
+for k = 1:numel(subDirs)
+    p = fullfile(rootDir, subDirs{k});
+    if exist(p, 'dir')
+        addpath(p);
+    end
+end
+
+fprintf('OpenChannelHydraulics_MATLAB paths initialized from: %s\n', rootDir);
+end

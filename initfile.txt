@@ -1,0 +1,2225 @@
+# **Open-Channel Hydraulics: Physical Mechanisms, Numerical Modelling and Research Purpose**
+
+The objective of this project is to understand **how water flows over hydraulic structures, how the structure controls discharge and upstream water levels, and why simplified hydraulic models sometimes fail to reproduce actual experimental flow conditions.**
+
+Unlike the dam-break project, this one does not initially involve sediment transport or a moving bed.
+
+It focuses on the interaction between water flow and a fixed hydraulic structure.
+
+Our proposed research problem is:
+
+**Can a computationally inexpensive 1D MATLAB model accurately predict water-surface profiles and discharge over different weir geometries under free and submerged flow conditions, and under what conditions do its assumptions become unreliable?**
+
+This is the central question behind the open-channel project.
+
+## **1. First understand what physically happens**
+
+Imagine a rectangular open channel with a broad-crested weir installed across its width.
+
+[Channel Slope Effect on Energy Dissipation of Flow over Broad Crested Weirs](https://images.openai.com/static-rsc-4/IWecjsyuVRmoCKbPKCjZHO6PM25nWhqL2vfqdVHqww52hMGk-KDmB2AK5ZtNxRCtPgIB6TGD2S0DfR_QAjuTVUyF033YfDQucVJwUxdU3JbSZmqZkjeNt_Ab3sqTsjiljSkuB6iYviNpUYDBoPgtgqt7ZRF-WOdJ63gzfsHV_6M?purpose=inline)
+
+[scirp.org](https://www.scirp.org/journal/paperinformation?paperid=72659\&utm_source=chatgpt.com)
+
+A weir is a hydraulic structure that obstructs or controls flow and causes a change in upstream water level.
+
+Initially, water flows through the channel.
+
+As it approaches the weir, the available flow area and hydraulic conditions change.
+
+Now follow the physical process.
+
+### **Stage 1: Water approaches the weir**
+
+Assume the channel has a constant discharge:
+
+\\[ Q=A V \\]
+
+Where:
+
+- \\(Q\\) = discharge (m³/s).
+- \\(A\\) = cross-sectional flow area (m²).
+- \\(V\\) = mean flow velocity (m/s).
+
+For a rectangular channel:
+
+\\[ A=By \\]
+
+Therefore:
+
+\\[ Q=ByV \\]
+
+Where \\(B\\) is channel width and \\(y\\) is water depth.
+
+Before reaching the weir, the channel may have subcritical flow.
+
+\\[ Fr=\frac{V}{\sqrt{gy}}<1 \\]
+
+This means the flow velocity is lower than the propagation speed of small gravity waves.
+
+The upstream water level can respond to downstream hydraulic controls.
+
+### **Stage 2: Water accelerates over the weir**
+
+[b) Experimental set-up of open channel flume with | Chegg.com](https://images.openai.com/static-rsc-4/VtA86oaS5K2-eT-dFSmgDzN_D3xLUoaKXrrKg3dqLRp96pAUrYETRg0dVojjLWC1fnw13ZJln021dDFiECAv7vvyXf-XhSJXamWycBCh6vRGgwMtCvCXIt82OTksIHHjJIR_irMSo-JQntidG6dfXsbXfrTBylMUXzCfW63eC7c?purpose=inline)
+
+[chegg.com](https://www.chegg.com/homework-help/questions-and-answers/b-experimental-set-open-channel-flume-broad-crested-weir-laboratory-shown-figure-q4-b--cro-q91914682?utm_source=chatgpt.com)
+
+As water moves towards the crest, gravitational potential energy is converted into kinetic energy.
+
+The water depth decreases and velocity increases.
+
+From continuity:
+
+\\[ Q=ByV \\]
+
+For constant discharge and channel width:
+
+\\[ y \downarrow \quad \Rightarrow \quad V \uparrow \\]
+
+The specific energy equation explains this conversion:
+
+\\[ \boxed{ E=y+\frac{V^2}{2g} } \\]
+
+For idealised conditions:
+
+\\[ E=\text{constant} \\]
+
+In actual flow, energy is also lost due to friction, turbulence, separation and other effects.
+
+The important concept is that the flow accelerates because the weir changes the available energy distribution.
+
+### **Stage 3: Critical flow may develop**
+
+This is one of the most important physical mechanisms in weir hydraulics.
+
+The Froude number is:
+
+\\[ Fr=\frac{V}{\sqrt{gy}} \\]
+
+At:
+
+\\[ \boxed{Fr=1} \\]
+
+the flow reaches critical conditions for a rectangular channel.
+
+Critical depth is:
+
+\\[ \boxed{ y_c=\left(\frac{Q^2}{gB^2}\right)^{1/3} } \\]
+
+For a sufficiently long broad-crested weir under appropriate free-flow conditions, critical flow commonly develops near the crest.
+
+Why is this important?
+
+Because the weir acts as a hydraulic control.
+
+The critical condition helps determine the discharge that can pass through the structure for a given upstream energy head.
+
+However, not every weir geometry necessarily produces a uniform critical-flow section exactly at the crest. This depends on geometry, submergence and approach conditions.
+
+### **Stage 4: Water moves downstream**
+
+[-Canal experimental e ressalto hidráulico Fr1=7,5 | Download Scientific Diagram](https://images.openai.com/static-rsc-4/C1rVXvfO-qsQv63xCtwUTbGuCg-J4mDWNxF35Dymssz1pEw7T06tfTvvuUbgbn7RwoRQuWErJRjtV10-VCsTSNp1iRSPTFTcVvN2ahl7lR-gcKnX9W6EsyT2MxUL2cJECP7GxzV6Ht8CEy78nzcZLoj1wKbWOjFK05q4nVSDUbY?purpose=inline)
+
+[researchgate.net](https://www.researchgate.net/figure/Figura-2-Canal-experimental-e-ressalto-hidraulico-Fr17-5_fig2_368471403?utm_source=chatgpt.com)
+
+After crossing the crest, the flow may accelerate into a supercritical regime.
+
+\\[ Fr>1 \\]
+
+Depending on the tailwater depth, the flow may subsequently experience a hydraulic jump.
+
+A hydraulic jump converts kinetic energy into turbulence and dissipates mechanical energy.
+
+It may also produce significant local velocity gradients and vertical accelerations.
+
+These effects are difficult to represent with basic one-dimensional hydrostatic models.
+
+### **Stage 5: Downstream water level rises**
+
+Now imagine increasing the downstream water level.
+
+The downstream water begins influencing the flow over the weir.
+
+This is called *submerged or drowned flow*.
+
+[Prediction of discharge coefficients for broad-crested weirs using expert systems: ISH Journal of Hydraulic Engineering: Vol 29 , No 1  - Get Access](https://images.openai.com/static-rsc-4/p-sU5oTQVq6mjzLSfpaukGcHJxoZsDg7OE2DBEbfU3MTj9eQ3vnEkeq7iQYFxB8HGT7vy2i2p-U0k5Wuh1JqpI9f2EbS1mq2D7UiR210k1Rht0Drig4l8H14nsPIWDf1vqpmAaaeB4mOpHlPJYW408UlHW9eoIfb_KHJl1exyMc?purpose=inline)
+
+[tandfonline.com](https://www.tandfonline.com/doi/full/10.1080/09715010.2021.1983477?utm_source=chatgpt.com)
+
+Compare two situations:
+
+**A. Free discharge**
+
+Downstream does not control the crest discharge
+
+Water crosses the crest with sufficient downstream clearance for the crest flow to be controlled primarily by the upstream energy conditions.
+
+**B. Submerged discharge**
+
+Downstream influences the flow
+
+The downstream water level influences the upstream water surface and can reduce the discharge compared with free-flow conditions at the same upstream head.
+
+This distinction is extremely important in hydraulic design.
+
+A discharge equation calibrated for free flow cannot automatically be used for submerged conditions.
+
+### **Stage 6: Actual flow is more complicated than the simplified theory**
+
+At a real weir, water does not always flow as a one-dimensional column.
+
+There may be:
+
+- Vertical velocity components.
+- Flow separation near crest edges.
+- Non-hydrostatic pressure distribution.
+- Lateral circulation.
+- Flow contraction.
+- Turbulent energy dissipation.
+- Three-dimensional effects around skewed structures.
+
+These are precisely the reasons why simplified hydraulic models sometimes produce incorrect results.
+
+## **2. What exactly are we going to model?**
+
+We will develop two related MATLAB models.
+
+### **Model A: Gradually Varied Flow (GVF)**
+
+This is the simpler model.
+
+It calculates the water-surface profile along a channel using the energy equation.
+
+The governing equation is:
+
+\\[ \boxed{ \frac{dy}{dx}= \frac{S_0-S_f}{1-Fr^2} } \\]
+
+Where:
+
+- \\(S_0\\) = channel bed slope.
+- \\(S_f\\) = friction slope.
+- \\(Fr\\) = Froude number.
+- \\(y\\) = water depth.
+
+This is the gradually varied flow equation.
+
+It is useful for:
+
+- Backwater profiles.
+- Upstream water-level calculations.
+- Normal and critical depth analysis.
+- Gradually varied flow through channel transitions.
+
+For numerical solution, use the Standard Step Method.
+
+**What is the limitation?**
+
+GVF assumes gradual variation of water depth.
+
+Near a sharp crest, flow separation, hydraulic jump or strong vertical acceleration, this assumption may not hold.
+
+Also, the equation becomes singular at \\(Fr=1\\), so ordinary step-by-step integration cannot simply pass through critical flow.
+
+### **Model B: One-dimensional Saint-Venant solver**
+
+This is the more advanced model.
+
+It calculates the variation of water depth and discharge along the channel.
+
+The two main equations are:
+
+**Continuity equation**
+
+\\[ \boxed{ \frac{\partial A}{\partial t} + \frac{\partial Q}{\partial x}=0 } \\]
+
+**Momentum equation**
+
+\\[ \boxed{ \frac{\partial Q}{\partial t} + \frac{\partial}{\partial x} \left(\frac{Q^2}{A}\right) + gA\frac{\partial(H)}{\partial x} = -gAS_f } \\]
+
+Here:
+
+\\[ H=z_b+y \\]
+
+Where:
+
+- \\(A\\) = cross-sectional area.
+- \\(Q\\) = discharge.
+- \\(H\\) = water-surface elevation.
+- \\(z_b\\) = bed elevation.
+- \\(y\\) = water depth.
+
+For a rectangular channel:
+
+\\[ A=By \\]
+
+The equations are based on:
+
+1. Conservation of water mass.
+2. Conservation of momentum.
+
+**Physical meaning:** The water depth and discharge at a particular location change according to the net inflow, momentum transport, gravitational effects and friction.
+
+These equations are appropriate for studying unsteady flow and rapid changes in the hydraulic conditions.
+
+However, they are depth-averaged, hydrostatic equations. Their accuracy is limited where vertical acceleration and non-hydrostatic pressure are significant.
+
+## **3. What is the actual mathematical problem near a weir?**
+
+This is where the research becomes interesting.
+
+Consider a weir with upstream water depth \\(y_1\\) and downstream water depth \\(y_2\\).
+
+The upstream specific energy is:
+
+\\[ E_1=y_1+\frac{V_1^2}{2g} \\]
+
+The downstream specific energy is:
+
+\\[ E_2=y_2+\frac{V_2^2}{2g} \\]
+
+Including the bed elevation and energy loss:
+
+\\[ z_1+E_1=z_2+E_2+h_L \\]
+
+If the weir changes the channel geometry, the water accelerates and the specific energy distribution changes.
+
+But the actual relationship between upstream head and discharge depends on:
+
+- Crest geometry.
+- Crest length.
+- Crest height.
+- Upstream approach velocity.
+- Downstream water level.
+- Energy losses.
+- Flow contraction and pressure distribution.
+
+### **Broad-crested weir theory**
+
+For an idealised broad-crested weir under free discharge, assuming critical flow at the crest and negligible losses:
+
+\\[ q=\sqrt{g y_c^3} \\]
+
+The specific energy at critical flow is:
+
+\\[ E_c=y_c+\frac{V_c^2}{2g} \\]
+
+Because \\(Fr=1\\):
+
+\\[ V_c^2=gy_c \\]
+
+Therefore:
+
+\\[ E_c=y_c+\frac{y_c}{2} \\]
+
+\\[ E_c=\frac{3}{2}y_c \\]
+
+Taking \\(H\\) as the available upstream specific energy above the crest:
+
+\\[ y_c=\frac{2H}{3} \\]
+
+Substituting:
+
+\\[ q=\sqrt{g} \left(\frac{2H}{3}\right)^{3/2} \\]
+
+Hence:
+
+\\[ \boxed{ Q=C_d B\sqrt{g} \left(\frac{2H}{3}\right)^{3/2} } \\]
+
+Where \\(C_d\\) is the discharge coefficient accounting for non-ideal effects.
+
+This equation is useful for understanding and checking the numerical model.
+
+However, the discharge coefficient is not universal. It depends on the structure and hydraulic conditions.
+
+For submerged flow, an additional submergence correction is needed.
+
+This is one reason we need actual experimental measurements instead of relying exclusively on theoretical discharge formulas.
+
+## **4. What is already known, and why has this problem not been solved completely?**
+
+Open-channel hydraulics is a mature discipline.
+
+Weirs have been investigated experimentally and theoretically for decades.
+
+It would be incorrect to claim that the fundamental flow over weirs is an unsolved problem.
+
+The remaining difficulty is that the assumptions of simplified hydraulic models are not equally valid for all weir configurations.
+
+### **Important paper: García-Alén et al. (2021)**
+
+[Closure to “Minimum Specific Energy and Transcritical Flow in Unsteady Open-Channel Flow” by Oscar Castro-Orgaz and Hubert Chanson | Journal of Irrigation and Drainage Engineering | Vol 142, No 10](https://images.openai.com/static-rsc-4/odn151o2UEEO4IWPdSeNyRoP7Sbq_qrDI_RX9bIz5ECbJ3usy-Eei9uZTaq8CDl7sNZkLKR0GlluoFU6vSQRgg_P5Z6BskqG29V1AGuS0rwDJ9PHnURKzSy3gYxwU646e8dEK2CzsrtODFvFY2ugKMzkm4-PmfAH4Pu9LyHZraA?purpose=inline)
+
+**Modelling Weirs in Two-Dimensional Shallow Water Models**
+
+García-Alén et al.
+
+*Water*, 2021.
+
+[Read full paper](https://doi.org/10.3390/w13162152?utm_source=chatgpt.com)
+
+This paper investigated 194 laboratory experiments involving nine weir geometries.
+
+The researchers compared a 2D shallow-water model against experimental observations.
+
+They tested two approaches:
+
+1. Representing the weir directly in the bed topography.
+2. Representing the weir using an internal discharge condition.
+
+[image](https://www.google.com/s2/favicons?domain=https://www.mdpi.com\&sz=32)
+
+MDPI+1
+
+### **What did they find?**
+
+The results are particularly useful for our research.
+
+| Model representation                   | Reported MAE |
+| -------------------------------------- | ------------ |
+| Weir represented as bed topography     | 4.8–11.4 mm  |
+| Weir represented as internal condition | 0.4–2.4 mm   |
+
+These values refer to their first experimental campaign, not a universal performance range.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.mdpi.com\&sz=32)
+
+MDPI
+
+
+
+Their results showed that:
+
+- The topography approach tended to overestimate headwater depth in the tested cases.
+- Internal discharge conditions performed better for many free-flow cases.
+- Performance deteriorated with increasing submergence in certain cases.
+- Local water-depth patterns around complex weirs were not reproduced accurately.
+
+The authors identified non-hydrostatic terms and coupling with three-dimensional models as possible improvements.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.mdpi.com\&sz=32)
+
+MDPI+1
+
+
+
+This provides a concrete research motivation.
+
+**The problem is not that we do not know how to calculate water flowing over a weir. The problem is knowing how much we can trust a simplified model for different hydraulic conditions.**
+
+### **An important recent development: 2026**
+
+There is an even more recent paper that we must account for before claiming novelty.
+
+Published 31 October 2026
+
+**Applicability Limits for Using 2D Shallow-Water Models to Predict Discharge over Fixed-Crest Weirs**
+
+Skokan et al., *Water*, 2026.
+
+[Read research paper](https://doi.org/10.3390/w18212725?utm_source=chatgpt.com)
+
+The authors investigated when 2D shallow-water models reliably predict fixed-crest weir discharge under varying submergence.
+
+They identified case-specific transition ratios of downstream submergence depth to critical depth of approximately:
+
+- 0.70–0.77 for Case A.
+- 0.97 for Case B.
+
+They associated poorer predictions at lower submergence with unresolved vertical contraction and non-hydrostatic effects.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.mdpi.com\&sz=32)
+
+MDPI+2
+
+
+
+This research is important because it means we cannot simply claim:
+
+*"Nobody has established the limitations of shallow-water models for weirs."*
+
+That is no longer defensible.
+
+The research gap must be narrower.
+
+Our focus should be the applicability and predictive performance of **1D engineering models**, especially the transferability of hydraulic parameters across different weir geometries and submergence conditions.
+
+The 2026 results concern two particular 2D modelling cases. Their numerical thresholds should not be directly applied as universal 1D criteria.
+
+## **5. The actual research problem we should investigate**
+
+I recommend formulating the project as follows:
+
+Proposed research question
+
+**How accurately can 1D open-channel hydraulic models predict discharge and upstream water levels over different weir geometries, and how does their predictive performance change with downstream submergence and geometric complexity?**
+
+The research has three principal objectives:
+
+1. Compare two different representations of the weir in a 1D numerical model.
+2. Quantify the effects of geometry and submergence on prediction errors.
+3. Establish the conditions under which a simple 1D model is suitable for hydraulic engineering calculations.
+
+This is more defensible than simply implementing Saint-Venant equations.
+
+## **6. Where will we get experimental data?**
+
+We will use the VAMONOS experimental dataset.
+
+Open-access experimental dataset
+
+**VAMONOS — Open-channel flow over weirs**
+
+García-Alén, García-Fonte, Pena, Puertas and Cea.
+
+University of A Coruña, Spain.
+
+| Parameter                    | Experimental facility      |
+| ---------------------------- | -------------------------- |
+| Flume length                 | 15 m                       |
+| Flume width                  | 0.5 m                      |
+| Flume height                 | 0.5 m                      |
+| Weir geometries              | 9                          |
+| Water-depth measurement grid | Approximately 125 points   |
+| Inlet discharge              | Approximately 30 L/s       |
+| Conditions                   | Free and submerged         |
+| Measurements                 | Water levels and head loss |
+
+[image](https://www.google.com/s2/favicons?domain=https://zenodo.org\&sz=32)
+
+Zenodo+1
+
+Download VAMONOS dataset&#x20;
+
+DOI: 10.5281/zenodo.5062775 — Version 3, CC BY 4.0.
+
+### **What should you download?**
+
+Start with the `Processed_data.zip` file.
+
+It contains processed experimental measurements and geometry documents.
+
+The dataset authors specifically recommend using processed data for numerical-model calibration and discharge-rating analysis.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://zenodo.org\&sz=32)
+
+Zenodo
+
+
+
+You should extract:
+
+1. Channel dimensions.
+2. Weir crest geometry.
+3. Upstream water depth.
+4. Downstream water depth.
+5. Discharge.
+6. Water-surface measurements along the channel.
+7. Experimental conditions.
+
+**Important:** Do not immediately model all nine geometries. First identify the symmetric, full-width weirs suitable for a 1D approximation. Skewed weirs and cases with substantial lateral flow should be reserved for identifying the limitations of the 1D model.
+
+## **7. How exactly will we perform the research?**
+
+I recommend three complementary numerical approaches.
+
+**Model A — Standard Step Method**
+
+Basic
+
+- Steady GVF.
+- Specific energy equation.
+- Manning's resistance.
+- Backwater profiles.
+
+Purpose: Establish the baseline hydraulic solution.
+
+**Model B — Geometry-resolved Saint-Venant model**
+
+Intermediate
+
+- 1D continuity and momentum.
+- Weir represented in channel bed elevation.
+- Finite Volume Method.
+- HLL numerical flux.
+
+Purpose: Simulate the hydraulic response to changing bed geometry.
+
+**Model C — Internal weir representation**
+
+Research comparison
+
+- Weir represented through an internal discharge relationship.
+- Discharge coefficient.
+- Free-flow and submergence corrections.
+
+Purpose: Compare a hydraulic control representation against explicit topographic representation.
+
+### **Why compare these approaches?**
+
+Imagine that two different numerical models are simulating the same physical weir.
+
+**Approach 1: Weir as bed topography**
+
+You actually represent the structure in the computational domain.
+
+The flow experiences an increase in bed elevation.
+
+The momentum equation responds to the changing bed slope.
+
+Advantages:
+
+- Explicit geometrical representation.
+- Natural integration with channel-flow equations.
+- Useful for complex bed profiles.
+
+Limitations:
+
+- Hydrostatic assumptions may fail near steep or short crests.
+- Numerical treatment of the bed-slope source term becomes important.
+- The model may incorrectly represent vertical acceleration and local flow contraction.
+
+**Approach 2: Weir as an internal hydraulic condition**
+
+The channel bed remains relatively simple, but a discharge relationship is imposed at the weir location.
+
+Advantages:
+
+- Computationally efficient.
+- Discharge relationship can be calibrated from experiments.
+- Suitable for larger-scale channel-network calculations.
+
+Limitations:
+
+- Depends on the discharge coefficient.
+- Requires appropriate free/submerged flow transitions.
+- May not reproduce the actual local water-surface pattern.
+
+The García-Alén et al. (2021) study already examined these two representations in a 2D setting. Our research will investigate their behaviour in a 1D framework, with an explicit emphasis on independent predictive performance.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.mdpi.com\&sz=32)
+
+MDPI+1
+
+
+
+## **8. Detailed MATLAB implementation**
+
+### **Stage 1 — Understand and process the experimental data**
+
+First create a data table in MATLAB:
+
+| x (m) | Bed elevation (m) | Experimental depth (m) |
+| ----- | ----------------- | ---------------------- |
+| 0.0   | Measured          | Measured               |
+| 0.5   | Measured          | Measured               |
+| 1.0   | Measured          | Measured               |
+| ...   | ...               | ...                    |
+
+These are illustrative columns, not actual VAMONOS measurements.
+
+Plot the experimental channel profile.
+
+Identify the crest, upstream and downstream control sections.
+
+### **Stage 2 — Develop a basic open-channel solver**
+
+Before any weir modelling, calculate:
+
+**Normal depth**
+
+Using Manning's equation:
+
+\\[ Q=\frac{1}{n}AR_h^{2/3}S_0^{1/2} \\]
+
+For a rectangular channel:
+
+\\[ A=By \\]
+
+\\[ R_h=\frac{By}{B+2y} \\]
+
+Solve iteratively for \\(y_n\\).
+
+**Critical depth**
+
+\\[ y_c=\left(\frac{Q^2}{gB^2}\right)^{1/3} \\]
+
+**Specific energy**
+
+\\[ E=y+\frac{Q^2}{2gB^2y^2} \\]
+
+These provide the fundamental hydraulic checks.
+
+### **Stage 3 — Implement the Standard Step Method**
+
+The energy equation between two channel sections is:
+
+\\[ z_1+y_1+\frac{\alpha V_1^2}{2g} = z_2+y_2+\frac{\alpha V_2^2}{2g}+h_L \\]
+
+Where:
+
+\\[ h_L\approx \overline{S_f}\Delta x \\]
+
+Starting from a known downstream or upstream depth, iteratively solve for the unknown water depth in the adjacent section.
+
+Use Newton–Raphson or another root-finding method.
+
+This gives you the water-surface profile.
+
+Validate against:
+
+- Manning's uniform-flow solution.
+- Analytical or independently calculated GVF profiles.
+- Experimental upstream and downstream water levels.
+
+Do not use ordinary standard-step integration through a critical point or hydraulic jump without a suitable regime-transition treatment.
+
+### **Stage 4 — Develop the Saint-Venant finite-volume solver**
+
+Define:
+
+\\[ U= \begin{bmatrix} A\\\Q \end{bmatrix} \\]
+
+The governing equation becomes:
+
+\\[ \frac{\partial U}{\partial t} + \frac{\partial F(U)}{\partial x} =S(U) \\]
+
+Flux:
+
+\\[ F(U)= \begin{bmatrix} Q\\\ Q^2/A+gI_1 \end{bmatrix} \\]
+
+For a rectangular channel:
+
+\\[ I_1=\frac{By^2}{2} \\]
+
+Source term:
+
+\\[ S(U)= \begin{bmatrix} 0\\\ gA(S_0-S_f) \end{bmatrix} \\]
+
+Represent the weir geometry through \\(z_b(x)\\), and include its bed-slope contribution consistently.
+
+Use:
+
+- Finite Volume Method.
+- HLL flux.
+- Adaptive time step.
+- Appropriate boundary conditions.
+- Hydrostatic reconstruction or a well-balanced source-flux treatment.
+
+For a steady experimental condition, run the model using pseudo-time marching until the solution converges to a steady state.
+
+### **Stage 5 — Implement the internal-weir relationship**
+
+At the weir location, calculate discharge using an experimentally calibrated relationship:
+
+\\[ Q=f(H_u,H_d,\text{geometry}) \\]
+
+Where:
+
+- \\(H_u\\) = upstream total head relative to crest.
+- \\(H_d\\) = downstream head relative to crest.
+- Geometry = crest shape, height and length.
+
+For a broad-crested free-flow relationship, begin with:
+
+\\[ Q=C_dB\sqrt{g} \left(\frac{2H_u}{3}\right)^{3/2} \\]
+
+For submerged conditions:
+
+\\[ Q=Q\_{\text{free}}\\, \phi(S_r) \\]
+
+Where \\(\phi\\) is a suitable submergence correction and \\(S_r\\) is a dimensionless submergence parameter.
+
+Do not assume a universal form for \\(\phi\\). Establish it from the applicable published relationship or experimental calibration, and avoid using downstream depth twice in the hydraulic formulation.
+
+## **9. What numerical experiments should we perform?**
+
+This is where the research contribution develops.
+
+| Experiment | Variable                                 | Research purpose               |
+| ---------- | ---------------------------------------- | ------------------------------ |
+| E0         | Uniform channel                          | Validate Manning's equation    |
+| E1         | Standard Step vs FVM                     | Numerical comparison           |
+| E2         | Weir as topography vs internal condition | Model representation           |
+| E3         | Free discharge                           | Baseline hydraulic performance |
+| E4         | Increasing tailwater                     | Submergence effects            |
+| E5         | Different geometries                     | Geometry sensitivity           |
+| E6         | Manning's roughness                      | Friction sensitivity           |
+| E7         | Grid refinement                          | Numerical convergence          |
+| E8         | Independent experimental tests           | Predictive validation          |
+
+### **Main parameters**
+
+| Parameter | Investigation          |
+| --------- | ---------------------- |
+| \\(Q\\)   | Effect of discharge    |
+| \\(H_u\\) | Upstream energy head   |
+| \\(H_d\\) | Downstream water level |
+| \\(C_d\\) | Discharge coefficient  |
+| \\(n\\)   | Channel roughness      |
+| \\(L_c\\) | Weir crest length      |
+| \\(P\\)   | Weir height            |
+
+One important dimensionless parameter is relative submergence:
+
+\\[ S_r=\frac{H_d}{H_u} \\]
+
+Define the reference levels consistently for each weir configuration.
+
+Also investigate the submergence ratio based on downstream depth and critical depth over the crest where appropriate.
+
+## **10. What is the actual research novelty?**
+
+My recommended direction is:
+
+**Predictive transferability and applicability of 1D hydraulic models for different weir geometries under free and submerged flow.**
+
+You should not simply compare the water-level profiles and report which one gives the lower error.
+
+Instead, perform the following investigation.
+
+### **Experiment A: Calibration**
+
+Select a subset of VAMONOS measurements.
+
+Calibrate:
+
+- Manning's roughness.
+- Discharge coefficient.
+- Appropriate submergence correction.
+
+Keep the parameters physically defensible.
+
+### **Experiment B: Independent validation**
+
+Use different experimental configurations without recalibrating all parameters.
+
+Evaluate whether the model predicts:
+
+- Upstream water level.
+- Downstream water level.
+- Discharge.
+- Water-surface profile.
+
+### **Experiment C: Develop an error map**
+
+Calculate:
+
+\\[ E=f(S_r,Fr,G) \\]
+
+Where:
+
+- \\(S_r\\) = relative submergence.
+- \\(Fr\\) = representative Froude number.
+- \\(G\\) = geometric descriptors.
+
+Investigate whether particular combinations produce systematically higher errors.
+
+### **Experiment D: Compare model representations**
+
+Establish which model representation is more reliable for:
+
+- Broad-crested weirs.
+- Triangular weirs.
+- More complex geometries.
+- Free discharge.
+- Submerged discharge.
+
+Be careful: a 1D model cannot reliably predict the lateral water-depth patterns around skewed weirs. Such cases should be used to establish the boundaries of its applicability, not to claim that the model reproduces the entire 2D flow field.
+
+## **11. What should the final paper look like?**
+
+**Proposed title:**
+
+*Predictive Assessment of One-Dimensional Open-Channel Flow Models over Weirs under Free and Submerged Conditions.*
+
+| Section                          | Research content                            |
+| -------------------------------- | ------------------------------------------- |
+| 1. Introduction                  | Weir hydraulics and reduced-order models    |
+| 2. Literature review             | GVF, Saint-Venant and weir discharge models |
+| 3. Experimental data             | VAMONOS dataset                             |
+| 4. Governing equations           | Continuity, momentum and energy             |
+| 5. Numerical methodology         | Standard Step and FVM-HLL                   |
+| 6. Model representation          | Weir as topography vs internal condition    |
+| 7. Verification and validation   | Analytical and experimental comparison      |
+| 8. Results                       | Water levels, discharge and Froude number   |
+| 9. Sensitivity and applicability | Geometry and submergence error maps         |
+| 10. Conclusions                  | When 1D modelling is reliable               |
+
+### **Publication potential**
+
+I would classify this as a moderate-potential project.
+
+A basic 1D model compared with VAMONOS is primarily a numerical assessment or educational reproduction.
+
+To make a stronger paper, you need independent predictive validation, physically meaningful error analysis and a clear engineering applicability contribution.
+
+The 2021 and 2026 studies make the literature review particularly important. A claim of being the first to identify hydrostatic-model limitations around weirs would not be defensible.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.mdpi.com\&sz=32)
+
+MDPI+1
+
+
+
+## **12. What is the actual engineering benefit?**
+
+The ultimate purpose is to provide hydraulic engineers with a way to decide whether a simple 1D model is sufficient for a particular weir problem.
+
+For example:
+
+**Scenario 1: River-network modelling**
+
+You need to simulate hundreds of kilometres of a river.
+
+A 3D CFD simulation for every weir would be computationally expensive.
+
+A validated 1D hydraulic model may be more appropriate.
+
+**Scenario 2: Flood-level prediction**
+
+You need to estimate upstream water levels during a flood.
+
+Incorrect representation of weir submergence can produce incorrect upstream-stage predictions.
+
+**Scenario 3: Hydraulic structure design**
+
+You need to predict discharge capacity under different downstream water levels.
+
+A calibrated hydraulic model can help identify the range of conditions where an engineering approximation is reliable.
+
+**Scenario 4: Model selection**
+
+You need to decide between:
+
+- Standard Step Method.
+- 1D Saint-Venant.
+- 2D shallow-water equations.
+- Non-hydrostatic or 3D CFD.
+
+Your research should help establish when increasing model complexity is justified.
+
+## **13. Final MATLAB project architecture**
+
+**OpenChannelHydraulics_MATLAB/**
+
+**01_Theory/**
+
+hydraulic_equations.md, weir_theory.md
+
+**02_Experimental_Data/**
+
+VAMONOS/, processed_data/
+
+**03_Basic_Hydraulics/**
+
+normal_depth.m, critical_depth.m, specific_energy.m
+
+**04_GVF_Model/**
+
+standard_step.m, manning_friction.m
+
+**05_SaintVenant_Model/**
+
+continuity.m, momentum.m, hll_flux.m
+
+**06_Weir_Model/**
+
+weir_topography.m, internal_weir.m, discharge_coefficient.m
+
+**07_Validation/**
+
+experimental_comparison.m, error_metrics.m, grid_independence.m
+
+**08_Research/**
+
+submergence_analysis.m, geometry_comparison.m, sensitivity.m
+
+**09_Results/**
+
+profiles/, tables/, animations/
+
+**10_Paper/**
+
+manuscript/, references/
+
+## **14. My recommended execution sequence**
+
+## **Development milestones**
+
+1. **Understand basic hydraulics**
+
+   Manning's equation, specific energy, critical depth and Froude number.
+2. **Implement Standard Step Method**
+
+   Develop GVF calculations and validate against independent solutions.
+3. **Process VAMONOS experimental data**
+
+   Import geometry and measured water levels for one symmetric weir.
+4. **Develop Saint-Venant FVM solver**
+
+   Implement HLL flux, bed geometry and boundary conditions.
+5. **Implement internal-weir treatment**
+
+   Add free and submerged discharge relationships.
+6. **Compare against experiments**
+
+   Evaluate headwater level, discharge and water-surface profiles.
+7. **Perform research investigation**
+
+   Analyse model transferability, geometric sensitivity and applicability limits.
+
+## **15. My final assessment**
+
+The two projects serve different purposes:
+
+| Aspect              | Dam-break                             | Weir hydraulics                         |
+| ------------------- | ------------------------------------- | --------------------------------------- |
+| Main physics        | Water–sediment interaction            | Water–structure interaction             |
+| Main unknown        | Bed evolution                         | Water-surface response                  |
+| Main equations      | Saint-Venant + Exner                  | Saint-Venant                            |
+| Numerical challenge | Coupled morphology                    | Hydraulic transitions                   |
+| Data                | More difficult to assemble            | Accessible                              |
+| Learning            | Sediment transport and morphodynamics | Core hydraulics and numerical modelling |
+| Research direction  | Transport-model uncertainty           | 1D model applicability                  |
+
+**For you, I would keep weir hydraulics as the first MATLAB project and dam-break morphodynamics as the more ambitious research project.**
+
+Weir hydraulics will teach you critical depth, Froude number, hydraulic controls, numerical fluxes, bed-slope source terms, boundary conditions and experimental validation before you move into the more difficult sediment problem.
+
+### **First implementation decision**
+
+**Numerical development**
+
+Standard Step first, then Saint-Venant FVM (recommended)
+
+Saint-Venant FVM directly
+
+**First experimental case**
+
+One symmetric broad-crested weir
+
+All suitable VAMONOS geometries
+
+Start MATLAB implementation 
+
+
+# **Complete MATLAB Research Project Plan: Open-Channel Flow over Weirs**
+
+Proposed M.Tech research project
+
+# **Predictive Assessment of One-Dimensional Hydraulic Models for Flow over Different Weir Geometries under Free and Submerged Conditions**
+
+**Software:** MATLAB
+
+**Discipline:** Hydraulics and Water Resources Engineering
+
+**Methodology:** Standard Step Method + Finite Volume Method + Saint-Venant equations
+
+**Experimental benchmark:** VAMONOS open-channel weir dataset
+
+## **0. Executive research plan**
+
+We will develop a MATLAB-based hydraulic model that predicts how water flows over different weir geometries.
+
+We will investigate two different ways of representing a weir:
+
+1. **Geometry-resolved approach:** Represent the physical weir directly in the channel bed profile.
+2. **Internal-weir approach:** Represent the structure using a hydraulic discharge relationship.
+
+We will compare their predictions against actual laboratory measurements.
+
+The eventual research contribution will be an assessment of:
+
+- Which model produces more accurate water-surface profiles?
+- Which model predicts discharge more accurately?
+- How do weir geometry and downstream submergence affect prediction errors?
+- Can parameters calibrated on one weir predict flow over other weir geometries?
+- Under what conditions is a 1D model adequate, and when is a more advanced model necessary?
+
+**The complete research logic**
+
+Physical understanding of weir hydraulics
+
+Analytical hydraulics and Standard Step Method
+
+MATLAB 1D Saint-Venant finite-volume solver
+
+Two alternative weir representations
+
+Validation against VAMONOS experiments
+
+Research: model accuracy, parameter transferability and applicability limits
+
+# **PART A — PHYSICAL UNDERSTANDING**
+
+## **1. What is the physical problem?**
+
+Imagine a rectangular flume containing a weir.
+
+Water flows from the upstream side towards the weir. The weir obstructs the flow and changes the available elevation and pressure distribution.
+
+[Process Safety and Control Lab | AUC School of Sciences and Engineering](https://images.openai.com/static-rsc-4/daH-3Kxw0goVSFp6sD2CYg56OpzGj09WlQqr6-fDm1e7HPK32t_2kxaK63sb4YJrIWyNMHakiIAKStuuws_BTVB20IP4rJErvAprqu_hLdthTFYHQGOjwit4Ptv_GuEyDUE65FR4K7HBSZLFU1D2FxVbE6x7bbQHwSPPGx9qA80?purpose=inline)
+
+[sse.aucegypt.edu](https://sse.aucegypt.edu/centers/PPDU/facilities/PSCL?utm_source=chatgpt.com)
+
+The physical process can be understood through six mechanisms.
+
+| Mechanism               | What physically happens                         | What we calculate  |
+| ----------------------- | ----------------------------------------------- | ------------------ |
+| Approach flow           | Water enters the structure                      | Velocity and depth |
+| Flow acceleration       | Water accelerates towards and over the crest    | Specific energy    |
+| Critical flow           | Flow may reach Fr = 1                           | Critical depth     |
+| Downstream acceleration | Flow may become supercritical                   | Froude number      |
+| Energy dissipation      | Turbulence and hydraulic jumps dissipate energy | Head loss          |
+| Submergence             | Downstream water influences the discharge       | Submergence ratio  |
+
+### **1.1 Continuity: why does velocity increase?**
+
+The fundamental equation is:
+
+\\[ Q=AV \\]
+
+For a rectangular channel:
+
+\\[ Q=ByV \\]
+
+Where:
+
+- \\(Q\\) = discharge (m³/s)
+- \\(B\\) = channel width (m)
+- \\(y\\) = water depth (m)
+- \\(V\\) = average velocity (m/s)
+
+If discharge and width are approximately constant:
+
+\\[ y\downarrow \Rightarrow V\uparrow \\]
+
+This explains why water accelerates when its flow depth reduces over a hydraulic control.
+
+### **1.2 Specific energy: where does the energy go?**
+
+Specific energy is:
+
+\\[ \boxed{E=y+\alpha\frac{V^2}{2g}} \\]
+
+It consists of:
+
+- Depth-related energy.
+- Velocity-related energy.
+
+For ideal flow:
+
+\\[ E=\text{constant} \\]
+
+For real flow:
+
+\\[ E_1=E_2+h_L \\]
+
+where \\(h_L\\) is the energy loss between sections, with bed elevation accounted for separately.
+
+**Why are we calculating this?**
+
+Because it allows us to understand how water depth and velocity change while passing through a weir.
+
+### **1.3 Froude number: what flow regime exists?**
+
+\\[ \boxed{Fr=\frac{V}{\sqrt{gy}}} \\]
+
+| Condition         | Meaning       | Physical behaviour                       |
+| ----------------- | ------------- | ---------------------------------------- |
+| Fr less than 1    | Subcritical   | Gravity-wave effects can travel upstream |
+| Fr = 1            | Critical      | Hydraulic control                        |
+| Fr greater than 1 | Supercritical | Rapid, shallow, high-velocity flow       |
+
+Critical depth for a rectangular channel:
+
+\\[ \boxed{y_c=\left(\frac{Q^2}{gB^2}\right)^{1/3}} \\]
+
+**Why calculate it?**
+
+Critical depth identifies the hydraulic-control condition and provides a basis for predicting free discharge over suitable broad-crested weirs.
+
+### **1.4 How does the downstream water level matter?**
+
+[PPT - HYDRAULICS 第8章 孔口（管嘴）出流、堰顶溢流和闸下出流 PowerPoint Presentation - ID:6063812](https://images.openai.com/static-rsc-4/9OTW346fH2roeS1D9Rq1KKF6qX0to3c4hhpmP8Q82LlE0tuYT8Qcs35axdwOKr-aH0zAsTQeIfSz2hEdNEhiOdKaKjhr02Xzjg4NHyn4zvTnzZYyHGRrDUKtv4ONggzfBK9g0Rog6uMr3OjLv-tagwz55lhqgqvqHDvLkwZoquQ?purpose=inline)
+
+[b) Experimental set-up of open channel flume with | Chegg.com](https://images.openai.com/static-rsc-4/VtA86oaS5K2-eT-dFSmgDzN_D3xLUoaKXrrKg3dqLRp96pAUrYETRg0dVojjLWC1fnw13ZJln021dDFiECAv7vvyXf-XhSJXamWycBCh6vRGgwMtCvCXIt82OTksIHHjJIR_irMSo-JQntidG6dfXsbXfrTBylMUXzCfW63eC7c?purpose=inline)
+
+[Prediction of discharge coefficients for broad-crested weirs using expert systems: ISH Journal of Hydraulic Engineering: Vol 29 , No 1  - Get Access](https://images.openai.com/static-rsc-4/p-sU5oTQVq6mjzLSfpaukGcHJxoZsDg7OE2DBEbfU3MTj9eQ3vnEkeq7iQYFxB8HGT7vy2i2p-U0k5Wuh1JqpI9f2EbS1mq2D7UiR210k1Rht0Drig4l8H14nsPIWDf1vqpmAaaeB4mOpHlPJYW408UlHW9eoIfb_KHJl1exyMc?purpose=inline)
+
+5
+
+There are two important regimes.
+
+**Free flow:** The downstream hydraulic condition does not materially control the flow over the crest.
+
+**Submerged flow:** The downstream water level influences the crest flow and discharge.
+
+A basic free-flow equation is not sufficient for submerged conditions.
+
+We therefore need a model that accounts for the downstream water level.
+
+### **1.5 Why can a 1D model give wrong results?**
+
+A 1D shallow-water model assumes that the hydraulic variables can be represented through cross-sectional averages.
+
+It does not explicitly resolve:
+
+- Vertical velocity.
+- Non-hydrostatic pressure.
+- Lateral circulation.
+- Strong flow contraction.
+- Local separation.
+- Three-dimensional turbulence.
+
+A 2026 experimental and numerical study by Skokan et al. found that prediction accuracy for 2D shallow-water models deteriorated in lower-submergence regimes due to unresolved vertical contraction and non-hydrostatic effects. The identified thresholds were configuration-specific, not universal.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.mdpi.com\&sz=32)
+
+MDPI+2
+
+
+
+This is the physical justification for investigating the applicability of simpler hydraulic models.
+
+# **PART B — EXPERIMENTAL DATA**
+
+## **2. Which real experiment will we reproduce?**
+
+Primary validation source
+
+**VAMONOS — Open-Channel Flow over Weirs**
+
+García-Alén, García-Fonte, Pena, Puertas and Cea.
+
+University of A Coruña, Spain.
+
+| Parameter                 | Experimental facility                                         |
+| ------------------------- | ------------------------------------------------------------- |
+| Channel length            | 15 m                                                          |
+| Channel width             | 0.50 m                                                        |
+| Channel height            | 0.50 m                                                        |
+| Channel bed slope         | 0%                                                            |
+| Weir height               | Up to 0.20 m                                                  |
+| Weir crest width          | Full channel width                                            |
+| Weir geometries           | 9                                                             |
+| Experiments               | 194                                                           |
+| Detailed water-depth maps | 18 experiments                                                |
+| Discharge                 | Multiple values, approximately 4–34 L/s in the first campaign |
+
+Experimental details from García-Alén et al. (2021).&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.mdpi.com\&sz=32)
+
+MDPI+1
+
+
+
+Open VAMONOS dataset (Version 3)&#x20;
+
+DOI: 10.5281/zenodo.5062775 | Open access | CC BY 4.0
+
+### **2.1 Why this particular dataset?**
+
+Because it contains actual laboratory measurements, not just theoretical predictions.
+
+The experimental team used:
+
+- A 15 m laboratory flume.
+- A 0.5 m by 0.5 m rectangular section.
+- Nine different weir geometries.
+- Different downstream water levels.
+- Free and submerged hydraulic conditions.
+
+The dataset contains water-depth measurements at approximately 125 measurement points for 18 detailed tests, alongside additional tests where head loss was measured.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://zenodo.org\&sz=32)
+
+Zenodo+1
+
+
+
+### **2.2 What should you download?**
+
+**Download these two items first.**
+
+**Processed_data.zip**
+
+1.4 MB — geometry and measurement files for the tests
+
+First
+
+**Data_package_description.pdf**
+
+Experimental geometry, test conditions and measurement details
+
+**Matlab_files.zip**
+
+Three original scripts for data processing and figure generation
+
+The dataset authors specifically recommend Processed_data for model calibration and discharge-rating analysis.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://zenodo.org\&sz=32)
+
+Zenodo
+
+
+
+### **2.3 Which geometries should we select?**
+
+You previously selected all suitable VAMONOS geometries.
+
+Use this classification:
+
+| Geometry class                    | Treatment in research                                                            |
+| --------------------------------- | -------------------------------------------------------------------------------- |
+| Symmetric, full-width weir        | Primary 1D validation                                                            |
+| Broad-crested geometry            | Primary baseline case                                                            |
+| Triangular or curved geometry     | Additional geometry sensitivity                                                  |
+| Skewed geometry                   | Challenge case for assessing 1D limitations                                      |
+| Strongly non-uniform lateral flow | Exclude from direct 1D validation or separately assess cross-sectional averaging |
+
+Do not force all nine geometries into a one-dimensional representation. The 1D model must have a valid physical interpretation of the channel cross-section.
+
+The detailed 2D measurement maps are especially useful for evaluating whether the measured water surface is sufficiently uniform across the channel width.
+
+# **PART C — MATHEMATICAL FORMULATION**
+
+## **3. Which equations will we solve, and why?**
+
+We will use two levels of numerical modelling.
+
+**Level 1:** Standard Step Method for steady gradually varied flow.
+
+**Level 2:** Saint-Venant equations solved using a Finite Volume Method.
+
+The first is useful for developing a hydraulic understanding and obtaining an independent baseline. The second is more general and can handle unsteady hydraulic changes and more complex transitions.
+
+### **3.1 Manning's equation: calculate hydraulic resistance**
+
+\\[ \boxed{ Q=\frac{1}{n}AR^{2/3}S_f^{1/2} } \\]
+
+Where:
+
+- \\(n\\) = Manning roughness coefficient.
+- \\(A\\) = flow area.
+- \\(R\\) = hydraulic radius.
+- \\(S_f\\) = friction slope.
+
+For rectangular channels:
+
+\\[ A=By \\]
+
+\\[ R=\frac{By}{B+2y} \\]
+
+Rearrange the equation to calculate friction slope:
+
+\\[ \boxed{ S_f=\frac{n^2Q|Q|}{A^2R^{4/3}} } \\]
+
+**Why do we need this?**
+
+Water loses energy because of friction along the channel boundary.
+
+Manning's equation provides a practical way to estimate this resistance.
+
+We need it in both the Standard Step Method and Saint-Venant model.
+
+### **3.2 Standard Step Method: calculate the water-surface profile**
+
+This is the first numerical method to implement.
+
+Start with the specific energy equation:
+
+\\[ E=y+\alpha\frac{Q^2}{2gA^2} \\]
+
+For two cross-sections:
+
+\\[ \boxed{ z\_{b1}+y_1+\alpha\frac{Q^2}{2gA_1^2} = z\_{b2}+y_2+\alpha\frac{Q^2}{2gA_2^2}+h_L } \\]
+
+Where:
+
+- \\(z_b\\) = channel bed elevation.
+- \\(y\\) = water depth.
+- \\(\alpha\\) = kinetic-energy correction coefficient.
+- \\(h_L\\) = energy loss.
+
+Approximate friction loss as:
+
+\\[ h_L\approx \frac{S\_{f1}+S\_{f2}}{2}\Delta x \\]
+
+For each adjacent pair of sections, one water depth is known and the other is calculated iteratively.
+
+**Engineering meaning:** The energy equation determines how the water level must adjust as the bed elevation and friction conditions change.
+
+#### **What will you code?**
+
+`standard_step.m`
+
+Algorithm:
+
+1. Read channel geometry.
+2. Read discharge.
+3. Calculate normal depth.
+4. Calculate critical depth.
+5. Specify a known boundary water depth.
+6. Calculate hydraulic radius.
+7. Calculate velocity.
+8. Calculate friction slope.
+9. Calculate energy at each section.
+10. Solve for unknown depth using Newton–Raphson or a bracketed root solver.
+11. Move to the next section.
+12. Plot the water-surface profile.
+
+**Important:** Use the method within a suitable gradually varied flow region. Near critical flow, a direct Standard Step iteration can become singular because its denominator contains \\(1-Fr^2\\). We will treat the critical section as a hydraulic control and solve the upstream and downstream regions separately where necessary.
+
+### **3.3 Gradually Varied Flow equation**
+
+Another useful form is:
+
+\\[ \boxed{ \frac{dy}{dx}= \frac{S_0-S_f}{1-Fr^2} } \\]
+
+Where:
+
+- \\(S_0\\) = channel bed slope.
+- \\(S_f\\) = friction slope.
+- \\(Fr\\) = Froude number.
+
+This is derived from the steady one-dimensional energy equation.
+
+Use it to understand the development of:
+
+- M1 backwater profiles.
+- M2 drawdown profiles.
+- M3 profiles.
+
+For our horizontal VAMONOS flume, the bed slope is zero:
+
+\\[ S_0=0 \\]
+
+However, the weir introduces a local change in bed elevation. Therefore, the geometric effect must be represented explicitly.
+
+### **3.4 Why do we need Saint-Venant equations?**
+
+The Standard Step Method is a steady-flow method.
+
+It cannot independently describe the time-dependent propagation of hydraulic waves.
+
+For that, we use the one-dimensional Saint-Venant equations.
+
+**Continuity:**
+
+\\[ \boxed{ \frac{\partial A}{\partial t} + \frac{\partial Q}{\partial x}=0 } \\]
+
+**Momentum:**
+
+\\[ \boxed{ \frac{\partial Q}{\partial t} + \frac{\partial}{\partial x} \left( \frac{Q^2}{A}+\frac{gBy^2}{2} \right) = -gA\frac{\partial z_b}{\partial x} -gAS_f } \\]
+
+Here, \\(B\\) is constant channel width and \\(z_b\\) is the bed elevation.
+
+For the rectangular channel:
+
+\\[ A=By \\]
+
+\\[ V=\frac{Q}{A} \\]
+
+These equations describe the spatial and temporal evolution of water depth and discharge.
+
+Their derivation and numerical interpretation are documented in standard shallow-water modelling references.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://wolf.hece.uliege.be\&sz=32)
+
+WOLF 2.2.x documentation+1
+
+
+
+**Why this matters for our project:**
+
+We can model a fixed weir geometry, change downstream water level and examine whether the numerical solution reaches the experimentally observed steady state.
+
+The VAMONOS experiments are steady-flow tests. We should therefore use steady-state results for the main experimental validation. The time-dependent equations can be marched forward in pseudo-time until the solution converges.
+
+We must not describe VAMONOS as an unsteady dam-break dataset.
+
+### **3.5 Finite Volume Method**
+
+Write the governing equations in conservative form:
+
+\\[ \frac{\partial U}{\partial t} + \frac{\partial F(U)}{\partial x}=S(U) \\]
+
+Define:
+
+\\[ U= \begin{bmatrix} A\\\Q \end{bmatrix} \\]
+
+\\[ F(U)= \begin{bmatrix} Q\\\ \frac{Q^2}{A}+\frac{gBy^2}{2} \end{bmatrix} \\]
+
+\\[ S(U)= \begin{bmatrix} 0\\\ -gA\frac{\partial z_b}{\partial x}-gAS_f \end{bmatrix} \\]
+
+The finite-volume update is:
+
+\\[ \boxed{ U_i^{n+1} = U_i^n -\frac{\Delta t}{\Delta x} \left(F\_{i+1/2}-F\_{i-1/2}\right) +\Delta t S_i } \\]
+
+Here:
+
+- \\(i\\) = computational cell.
+- \\(n\\) = time step.
+- \\(F\_{i+1/2}\\) = numerical flux at the right face.
+- \\(F\_{i-1/2}\\) = numerical flux at the left face.
+
+**Physical meaning:**
+
+The change in water storage and momentum in each cell is calculated from the difference between incoming and outgoing fluxes plus the physical source terms.
+
+### **3.6 HLL flux**
+
+We will use the Harten–Lax–van Leer numerical flux.
+
+For left and right states:
+
+\\[ U_L,\ U_R \\]
+
+\\[ F_L=F(U_L), \qquad F_R=F(U_R) \\]
+
+Wave speeds:
+
+\\[ s_L=\min(V_L-\sqrt{gy_L},V_R-\sqrt{gy_R}) \\]
+
+\\[ s_R=\max(V_L+\sqrt{gy_L},V_R+\sqrt{gy_R}) \\]
+
+When \\(s_L<0\<s_R\\):
+
+\\[ \boxed{ F\_{HLL}= \frac{s_RF_L-s_LF_R+s_Ls_R(U_R-U_L)} {s_R-s_L} } \\]
+
+Why HLL?
+
+The method estimates the flux through a cell interface using approximate hydraulic wave speeds. It is suitable as a first-order baseline for transitions and sharp gradients.
+
+For improved accuracy, we can later add second-order MUSCL reconstruction and SSP-RK2 time integration.
+
+A well-balanced treatment of the bed-slope source term is essential. Otherwise, the numerical model may produce artificial flow even when the physical water surface should remain stationary.
+
+### **3.7 Stability condition**
+
+Use the Courant–Friedrichs–Lewy condition:
+
+\\[ \boxed{ \Delta t\leq CFL\frac{\Delta x} {\max(|V|+\sqrt{gy})} } \\]
+
+Start with:
+
+\\[ CFL=0.4 \\]
+
+The time step should adapt to the maximum local wave speed.
+
+For steady experiments, continue the calculation until the solution becomes stationary, subject to mass-conservation and convergence checks.
+
+# **PART D — THE TWO WEIR MODELS**
+
+## **4. Model A: Weir represented as bed topography**
+
+This method represents the actual physical structure.
+
+[PPT - Hydraulics PowerPoint Presentation, free download - ID:2366431](https://images.openai.com/static-rsc-4/TwZ2A9d-YbIcv8_iHlWo9AZ1NaQM6BHgsh8mxlxrKhNg_k-nVVM6OPaJoaN4Uf_1soEUyqhKHEjK57-Qecn1nrMZxNcpmLkyzg7LCvkRGNKLVzylhKPWRp-f-x54IafT7LR1x6Ce3vIHji10UhNiRXs2XIPO0kMna88JxbvhmlA?purpose=inline)
+
+[slideserve.com](https://www.slideserve.com/oriana/hydraulics?utm_source=chatgpt.com)
+
+Create a channel-bed function:
+
+\\[ z_b(x)=z_0+z_w(x) \\]
+
+Where \\(z_w(x)\\) is the weir profile.
+
+For example, a simplified trapezoidal broad-crested weir can be represented using its approach slope, crest length and downstream slope.
+
+Use the actual measured profile from VAMONOS instead of assuming a generic shape.
+
+In the numerical model:
+
+\\[ \frac{\partial z_b}{\partial x}\neq0 \\]
+
+This creates a momentum source term:
+
+\\[ -gA\frac{\partial z_b}{\partial x} \\]
+
+### **Physical reasoning**
+
+The weir physically raises the bed.
+
+Water responds to that rise through pressure gradients, acceleration and changes in depth.
+
+The model attempts to reproduce this response without imposing a separate empirical flow condition at the crest.
+
+### **What should you calculate?**
+
+- Upstream water depth.
+- Crest water depth.
+- Downstream depth.
+- Velocity over the crest.
+- Froude number.
+- Discharge.
+- Total head loss.
+
+## **5. Model B: Weir represented as an internal hydraulic condition**
+
+In this approach, the computational channel is not required to resolve the physical crest shape directly.
+
+Instead, impose a relationship between upstream and downstream conditions and discharge.
+
+For a free-flow broad-crested weir, an idealised relationship is:
+
+\\[ Q=C_dB\sqrt{g} \left(\frac{2H}{3}\right)^{3/2} \\]
+
+Where:
+
+- \\(C_d\\) = discharge coefficient.
+- \\(H\\) = available upstream energy head above the crest.
+- \\(B\\) = crest width.
+
+For submerged flow:
+
+\\[ Q=Q\_{\text{free}}\phi(S_r) \\]
+
+Where \\(\phi\\) is a submergence correction factor.
+
+A possible dimensionless submergence parameter is:
+
+\\[ S_r= \frac{z_D-z_w}{z_U-z_w} \\]
+
+Here, \\(z_D\\) and \\(z_U\\) are consistently defined downstream and upstream water-surface elevations, respectively, and \\(z_w\\) is crest elevation.
+
+The actual published internal-weir equations distinguish free and submerged conditions. García-Alén et al. (2021) use a transition between two internal-discharge relationships at a downstream-to-upstream depth ratio of 0.67 for their formulation.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.mdpi.com\&sz=32)
+
+MDPI+1
+
+
+
+Do not apply that 0.67 value as a universal physical threshold for every weir.
+
+### **Physical reasoning**
+
+In this approach, the weir is treated as a hydraulic control rather than a geometrical obstruction.
+
+This is similar to how a simplified river-network model might represent a bridge, gate or weir without resolving every local flow structure.
+
+### **What should you compare?**
+
+| Output                   | Topography method                                   | Internal-condition method    |
+| ------------------------ | --------------------------------------------------- | ---------------------------- |
+| Water-surface profile    | Predicted                                           | Predicted                    |
+| Discharge                | Predicted                                           | Predicted                    |
+| Headwater level          | Predicted                                           | Predicted                    |
+| Head loss                | Predicted                                           | Modelled/derived             |
+| Geometry dependence      | Explicit                                            | Through coefficients         |
+| Submergence dependence   | Emerges from flow solution within model assumptions | Requires suitable correction |
+| Computational complexity | Higher near structure                               | Lower                        |
+
+The research comparison should use the same channel, discharge and downstream conditions.
+
+Do not calibrate each approach using a different subset of experimental data and then compare their errors.
+
+# **PART E — RESEARCH NOVELTY**
+
+## **6. What has already been done?**
+
+We must understand existing literature before defining novelty.
+
+Three references are especially important.
+
+### **Paper 1 — Main experimental and numerical reference**
+
+[Shallow Water Equations in Hydraulics: Modeling, Numerics and Applications | MDPI Books](https://images.openai.com/static-rsc-4/pcbgAVNfIZI3QjxvAUOgWuynRj4ij_9Jrx2CJZa6uf7CJ_OGuMCnlO9CQnJaZShz3oxhkBoEbQzNdS3KmDJMxMHtU408gjDxsFGATiPiCp83HwdGeJnEeXN_bl3fuF9vBaI0zYEacDT_WkmKIXW4uGZNpZQmOYEWhmROYjNlm1s?purpose=inline)
+
+**García-Alén et al. (2021)**
+
+*Modelling Weirs in Two-Dimensional Shallow Water Models.*
+
+Water, 13(16), 2152.
+
+[Read paper](https://doi.org/10.3390/w13162152?utm_source=chatgpt.com)
+
+Primary reference
+
+What to learn:
+
+- Experimental setup.
+- Nine weir geometries.
+- Free and submerged flow.
+- Water-depth measurements.
+- Two different weir representations.
+- Model calibration and validation.
+- Limitations of hydrostatic shallow-water equations.
+
+The study reported that modelling the weir as topography produced MAE values of 4.8–11.4 mm in its first experimental campaign, whereas the internal-condition approach produced 0.4–2.4 mm. These are results for their 2D model and particular experiments, not expected performance targets for our 1D model.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.mdpi.com\&sz=32)
+
+MDPI+1
+
+
+
+**How we use this paper:** Use its experimental setup and model representations as the foundation of our research. Do not simply reproduce its 2D solver.
+
+### **Paper 2 — Recent research and model limitations**
+
+[Numerical analysis of shallow-water flow over the square-edged broad-crested weir](https://images.openai.com/static-rsc-4/54NLtdnVOhVoGUdjQvJcJXMC4DOiHZQd3YpdtI-rah5l0FcNrkcuqZOd8mQ2vV2SeNVMhnI2t059V-wUN4PhMnmmHo_URzTvjKG15L29NyewtkdiUFK2uF4A-4p1mZsIc5irpgLfRqEMyHUAtGz-DpKjlulB2P1L3ojrfTbpj-E?purpose=inline)
+
+**Skokan et al. (2026)**
+
+*Applicability Limits for Using 2D Shallow-Water Models to Predict Discharge over Fixed-Crest Weirs.*
+
+Water, 18(21), 2725.
+
+[Read paper](https://doi.org/10.3390/w18212725?utm_source=chatgpt.com)
+
+Latest literature
+
+What to learn:
+
+- Hydrostatic assumptions.
+- Vertical contraction.
+- Submergence-dependent prediction errors.
+- Velocity-field validation.
+- Physical interpretation of shallow-water model limitations.
+
+The study investigated two fixed-crest configurations and found geometry-dependent transitions in model accuracy. This is important evidence that we cannot present the general applicability of shallow-water models around weirs as an unexplored topic.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.mdpi.com\&sz=32)
+
+MDPI+1
+
+
+
+### **Paper 3 — Numerical formulation**
+
+[Shock-Capturing Methods for Free-Surface Shallow Flows by Eleuterio F. Toro (2001, Hardcover) for sale online | eBay Australia](https://images.openai.com/static-rsc-4/_Jk2xgZ8ShPr5Lg10ay0vgY5wTOtGZ-eUAkSFXJ0G5O5mpv4N-ce9Dt0SQb3BjB1W3f9__1YHiHxDcAfVqoUzUpM6A9me8eJvxZHkBde4fgWuz9-XpESZNS5RFuLWMGZSDTaKmsWiuv5cYdOpzI3wJROvKXCnN0JcRe2ETWiuiY?purpose=inline)
+
+**Toro (2009)**
+
+*Riemann Solvers and Numerical Methods for Fluid Dynamics.*
+
+Springer, 3rd edition.
+
+[Reference book](https://doi.org/10.1007/b79761?utm_source=chatgpt.com)
+
+What to learn:
+
+- Conservative equations.
+- Finite-volume discretisation.
+- HLL flux.
+- Wave propagation.
+- CFL stability.
+- Numerical treatment of discontinuities.
+
+### **Additional fundamental references**
+
+| Reference                                      | What to read                                  |
+| ---------------------------------------------- | --------------------------------------------- |
+| Chow (1959), *Open-Channel Hydraulics*         | Specific energy, critical flow, weirs and GVF |
+| Henderson (1966), *Open Channel Flow*          | Momentum and open-channel flow theory         |
+| Bos (1989), *Discharge Measurement Structures* | Weir equations and discharge coefficients     |
+| García-Alén et al. (2021)                      | Experimental data and modelling approaches    |
+| Skokan et al. (2026)                           | Applicability and limitations of SWE models   |
+
+## **7. What is the research gap?**
+
+This is the most important decision in the project.
+
+The following approaches have already been investigated:
+
+- Standard weir discharge equations.
+- 1D hydraulic calculations.
+- 2D shallow-water models.
+- Explicit weir-topography representation.
+- Internal-weir discharge relationships.
+- Submergence-dependent corrections.
+- Applicability limitations of 2D shallow-water models.
+
+Therefore, our novelty cannot simply be:
+
+"Develop a MATLAB model for flow over different weirs."
+
+That would be a numerical implementation exercise, not a strong research contribution.
+
+### **Proposed research gap**
+
+I recommend:
+
+**Predictive transferability and applicability assessment of reduced-order 1D hydraulic models across different weir geometries and free/submerged flow regimes.**
+
+The distinction is that we will not merely ask which model fits the calibration experiments best.
+
+We will ask whether a model calibrated using one set of experiments can predict other geometries and hydraulic conditions without repeated recalibration.
+
+### **Our five research questions**
+
+| Research question                                            | Scientific purpose                           |
+| ------------------------------------------------------------ | -------------------------------------------- |
+| RQ1. Which weir representation is more accurate?             | Compare model formulations                   |
+| RQ2. How does submergence affect error?                      | Understand flow-regime dependence            |
+| RQ3. Do model parameters transfer between geometries?        | Assess predictive generalisation             |
+| RQ4. How does geometry affect 1D accuracy?                   | Identify dimensional limitations             |
+| RQ5. Can an engineering applicability envelope be developed? | Establish practical model-selection criteria |
+
+### **What makes this potentially new?**
+
+The proposed contribution has three parts.
+
+**Contribution 1 — Cross-geometry validation**
+
+Instead of calibrating every weir independently, evaluate whether model parameters and discharge relationships work across held-out geometries.
+
+**Contribution 2 — Submergence-dependent error analysis**
+
+Quantify how prediction error changes with:
+
+\\[ S_r,\quad Fr,\quad P/y_a,\quad L_c/H \\]
+
+Where \\(P\\) is weir height, \\(y_a\\) is approach depth, \\(L_c\\) is crest length and \\(H\\) is available head.
+
+**Contribution 3 — Engineering applicability envelope**
+
+Establish a data-supported range in which the simplified 1D model gives acceptable predictions, together with conditions in which more advanced modelling is justified.
+
+One particularly useful extension is to use the approximately 125-point experimental water-depth maps to quantify transverse non-uniformity.
+
+For each longitudinal measurement section:
+
+\\[ CV_y= \frac{\sigma_y}{\overline{y}} \\]
+
+Where:
+
+- \\(\sigma_y\\) = standard deviation of measured water depth across the width.
+- \\(\overline{y}\\) = mean water depth across the width.
+
+A high cross-sectional coefficient of variation indicates that a single depth-averaged 1D representation may not capture the spatial pattern.
+
+This helps link actual experimental flow non-uniformity to 1D modelling error.
+
+The detailed maps are available for only 18 tests, so the applicability analysis should distinguish between these detailed tests and the larger dataset of 194 experiments.
+
+**Novelty status:** These are candidate contributions, not verified first-ever findings. A targeted literature review must be completed before making a priority or originality claim.
+
+# **PART F — RESEARCH EXPERIMENT DESIGN**
+
+## **8. What numerical experiments will we perform?**
+
+I recommend the following matrix.
+
+| Test | Numerical experiment                      | Main output             |
+| ---- | ----------------------------------------- | ----------------------- |
+| E0   | Uniform flow in a prismatic channel       | Normal depth            |
+| E1   | Standard Step vs independent GVF solution | Water profile           |
+| E2   | Fixed-bed Saint-Venant solver             | Hydraulic validation    |
+| E3   | Weir represented as topography            | Water-surface profile   |
+| E4   | Weir represented internally               | Discharge and headwater |
+| E5   | Free-flow conditions                      | Discharge coefficient   |
+| E6   | Submerged conditions                      | Submergence performance |
+| E7   | Multiple weir geometries                  | Geometry sensitivity    |
+| E8   | Grid refinement                           | Numerical convergence   |
+| E9   | Independent geometry validation           | Generalisation          |
+| E10  | Cross-sectional variation                 | 1D applicability        |
+
+### **8.1 Parameter ranges**
+
+Use the experimental values as the baseline rather than inventing a single set of inputs for all tests.
+
+| Parameter             | Baseline                       | Investigation            |
+| --------------------- | ------------------------------ | ------------------------ |
+| Discharge             | Experimental value             | Multiple available tests |
+| Manning's \\(n\\)     | Calibrated from suitable reach | Sensitivity              |
+| Weir height           | Actual geometry                | Geometry comparison      |
+| Crest length          | Actual geometry                | Geometry comparison      |
+| Downstream level      | Measured                       | Free to submerged        |
+| Grid spacing          | Refine systematically          | Convergence              |
+| CFL                   | 0.4 initially                  | 0.2–0.5                  |
+| Discharge coefficient | Calibrated                     | Transferability          |
+
+Do not alter Manning's roughness independently for every test just to improve agreement.
+
+That would weaken the independent predictive assessment.
+
+## **9. How will we validate the results?**
+
+Three different things must be established.
+
+**Verification:** Does the MATLAB solver correctly solve the equations?
+
+**Calibration:** What model parameters are determined from experimental observations?
+
+**Validation:** Can the calibrated model predict observations not used during calibration?
+
+### **Level 1 — Analytical verification**
+
+Compare the Manning uniform-flow solution with the numerical result.
+
+Check:
+
+\\[ Q\_{\text{numerical}}\approx Q\_{\text{analytical}} \\]
+
+### **Level 2 — GVF verification**
+
+Compare Standard Step and finite-volume results in sections where flow varies gradually and both approaches satisfy their respective assumptions.
+
+### **Level 3 — Experimental validation**
+
+Compare numerical predictions against VAMONOS measurements.
+
+Use the following metrics.
+
+**Mean Absolute Error**
+
+\\[ MAE=\frac{1}{N} \sum\_{i=1}^{N}|y\_{sim,i}-y\_{exp,i}| \\]
+
+**Root Mean Square Error**
+
+\\[ RMSE= \sqrt{ \frac{1}{N} \sum\_{i=1}^{N} (y\_{sim,i}-y\_{exp,i})^2 } \\]
+
+**Normalised RMSE**
+
+\\[ NRMSE= \frac{RMSE}{y\_{exp,max}-y\_{exp,min}} \\]
+
+**Relative discharge error**
+
+\\[ E_Q= \frac{|Q\_{sim}-Q\_{exp}|}{Q\_{exp}}\times100 \\]
+
+Also report:
+
+- Upstream water-level error.
+- Downstream water-level error.
+- Total head-loss error.
+- Maximum water-level error.
+- Mass conservation error.
+
+### **Important calibration strategy**
+
+Use a three-level data split:
+
+**Calibration dataset**
+
+Select some experiments to estimate roughness and hydraulic coefficients.
+
+**Within-geometry validation**
+
+Keep the parameters fixed and predict other discharge or submergence conditions for the same geometry.
+
+**Cross-geometry validation**
+
+Predict a completely held-out weir geometry without fitting new coefficients.
+
+This is much stronger than using all 194 experiments to calibrate and validate the same model.
+
+# **PART G — MATLAB IMPLEMENTATION**
+
+## **10. What exactly will we code?**
+
+Start with this repository:
+
+**OpenChannelHydraulics_MATLAB/**
+
+**01_Theory/**
+
+equations.md, research_questions.md
+
+**02_Data/**
+
+VAMONOS/, processed_measurements/
+
+**03_Parameters/**
+
+parameters.m, geometry.m
+
+**04_Basic_Hydraulics/**
+
+normal_depth.m, critical_depth.m, specific_energy.m
+
+**05_GVF/**
+
+manning_friction.m, standard_step.m
+
+**06_SaintVenant/**
+
+main.m, hll_flux.m, shallow_water.m
+
+**07_Weir_Models/**
+
+weir_topography.m, internal_weir.m, submerged_flow\.m
+
+**08_Validation/**
+
+analytical_validation.m, experimental_validation.m, error_metrics.m
+
+**09_Research/**
+
+geometry_comparison.m, sensitivity_analysis.m, transferability.m
+
+**10_Results/**
+
+figures/, tables/, animations/
+
+**11_Paper/**
+
+manuscript/, references/, supplementary/
+
+### **Coding sequence and purpose**
+
+| Order | MATLAB module               | What it does                                     |
+| ----- | --------------------------- | ------------------------------------------------ |
+| 1     | `read_vamonos_data.m`       | Imports experimental measurements                |
+| 2     | `channel_geometry.m`        | Creates channel and weir profiles                |
+| 3     | `normal_depth.m`            | Solves Manning normal depth                      |
+| 4     | `critical_depth.m`          | Calculates hydraulic control depth               |
+| 5     | `specific_energy.m`         | Computes total specific energy                   |
+| 6     | `manning_friction.m`        | Calculates friction slope                        |
+| 7     | `standard_step.m`           | Calculates GVF                                   |
+| 8     | `hll_flux.m`                | Computes numerical hydraulic flux                |
+| 9     | `shallow_water.m`           | Solves Saint-Venant equations                    |
+| 10    | `weir_topography.m`         | Represents actual weir geometry                  |
+| 11    | `internal_weir.m`           | Implements internal discharge condition          |
+| 12    | `experimental_validation.m` | Compares numerical predictions with measurements |
+| 13    | `sensitivity_analysis.m`    | Evaluates parameter effects                      |
+| 14    | `transferability.m`         | Evaluates held-out geometry predictions          |
+
+No special MATLAB toolbox is essential for the initial implementation.
+
+Use standard numerical functions, arrays, plotting and root-solving routines.
+
+## **11. Expected research outputs**
+
+These are the figures I expect in the final project.
+
+**Figure 1 — Experimental geometry**
+
+[(PDF) Flow Characteristics of Rectangular Broad-Crested Weirs with Sloped Upstream Face](https://images.openai.com/static-rsc-4/yv4YHE_Vg1Tg0id9B9CNBHLeCCKtdXsgv8F4ORnjpAgnK1WkHu1QyBEtGVoc2JfonYpDinGJlVl2-2fLhLF3aTcu5JGytdDbhcZtwzEJp4bKbeHx9BMv-0bmfUpb38x6wGCkEZrJo93fgZOQQjaNX5F-MnwBEaVJqxGS7ZM0y3Y?purpose=inline)
+
+[academia.edu](https://www.academia.edu/85660185/Flow_Characteristics_of_Rectangular_Broad_Crested_Weirs_with_Sloped_Upstream_Face?utm_source=chatgpt.com)
+
+The geometry of every selected experimental weir.
+
+**Figure 2 — Standard Step water-surface profile**
+
+[Open Channel Flow 1 Uniform flow Mannings Eqn](https://images.openai.com/static-rsc-4/4YsS4-ysl0HvIcjOmNAJuRu62w29IMUI5eMNFaJJOTlSyZwiOaHw7dlHpohLaJFQNPKiATKSjYqUgGVZ61S-GqRz45Krjxwc9_WYxa6V8vxwixWW5pFpjgDU79d8HTx-LF89tkaIee_7NxXKOM2JMkVH-MFFQ9DbhPkjZ8Yyrxg?purpose=inline)
+
+[slidetodoc.com](https://slidetodoc.com/open-channel-flow-1-uniform-flow-mannings-eqn/?utm_source=chatgpt.com)
+
+Bed profile, measured water level and calculated water level.
+
+**Figure 3 — Froude number distribution**
+
+[Demystifying the discharge coefficient for flow over thin weirs and sills | Flow | Cambridge Core](https://images.openai.com/static-rsc-4/FfY8olaYhiGdVahe0jOlxFWOZYMGfWEiAbbnriGrbU1Aaz5QVlPq0Q_wmzx3NcQAQe6i--hzct7CiXOwOA76CMqmdnERvEU0NAM_V9MUr_W3DAjn3dBLoWsh2b1WNjjkrDJRtuwJkGhIAubE22UwutBWUkg81b8WKS3adfluRSw?purpose=inline)
+
+[cambridge.org](https://www.cambridge.org/core/journals/flow/article/demystifying-the-discharge-coefficient-for-flow-over-thin-weirs-and-sills/2185FFF2E896088FFD957D8BF18FCF6C?utm_source=chatgpt.com)
+
+Location of critical and supercritical flow.
+
+**Figure 4 — Model-to-experiment comparison**
+
+[Channel Slope Effect on Energy Dissipation of Flow over Broad Crested Weirs](https://images.openai.com/static-rsc-4/IWecjsyuVRmoCKbPKCjZHO6PM25nWhqL2vfqdVHqww52hMGk-KDmB2AK5ZtNxRCtPgIB6TGD2S0DfR_QAjuTVUyF033YfDQucVJwUxdU3JbSZmqZkjeNt_Ab3sqTsjiljSkuB6iYviNpUYDBoPgtgqt7ZRF-WOdJ63gzfsHV_6M?purpose=inline)
+
+[scirp.org](https://www.scirp.org/journal/paperinformation?paperid=72659\&utm_source=chatgpt.com)
+
+Results from both numerical representations compared with measurements.
+
+**Figure 5 — Submergence effect**
+
+[Figure 6 - from Role of Energy Loss on Discharge](https://images.openai.com/static-rsc-4/go503Hnan9EKuCzyvhUYkxn16iRDPmQS20xVXiG7P6Z0eFZV3tJ2pYLbc-FbMTItSfL0F81YbdeSEkdEaMJR15dfHoqIFErXACuCpTeTjMM4WDSE9o_BUOik-0jh1gZ8ATVoAUMDlB-SduNkb5DleMm4vgRPr7elFuwdSSMAVbc?purpose=inline)
+
+[academia.edu](https://www.academia.edu/figures/6194655/figure-6-discharge-coefficient-curves-for-free-and-sub?utm_source=chatgpt.com)
+
+Discharge coefficient and prediction error versus submergence.
+
+**Figure 6 — Cross-sectional variation**
+
+[Energy Dissipation and Hydraulics of Flow over Trapezoidal–Triangular Labyrinth Weirs | MDPI](https://images.openai.com/static-rsc-4/BWbJZkPXmgMQwI8unNALJcbwVE8ccjlQPDEigjQ0oTZYB0QElvYhb6T6hAf7Rf2pbUDyvHoEaYWkGJ0eT3vJN9rVe0B29sFVVt2eauP1pcPSxmhUrBHSX1h8vwG6oKMLhKJ1XBLvo3kkRZIYqkenBEjb0ipbVusFIdTxZsxydYA?purpose=inline)
+
+[mdpi.com](https://www.mdpi.com/2073-4441/12/7/1992?utm_source=chatgpt.com)
+
+The measured 2D water-depth maps and their deviation from 1D section-averaged predictions.
+
+**Figure 7 — Engineering applicability map**
+
+[PPT - River Alyn PowerPoint Presentation, free download - ID:3841382](https://images.openai.com/static-rsc-4/nW9cVH-ninl55uy-cISdKcI5gtzN-8GX84gUOhVAFY8x7VSWono4zfbGYJ7P0S-UTZl-qE1NjnbD1FzdAUAh8WXG88WlKTyJgAq9dYVsFcYH3t3y8dPCc7k27Et7KE2PFapChofB-E_dEUgZaMeqbsyMhYuSfn4fAQXR8_0mfzM?purpose=inline)
+
+[slideserve.com](https://www.slideserve.com/gudrun/river-alyn?utm_source=chatgpt.com)
+
+A map of model error against relevant hydraulic and geometric conditions.
+
+These are target outputs, not results from a completed simulation.
+
+# **PART H — EXECUTION PLAN**
+
+## **12. Development milestones**
+
+I recommend completing the project in nine phases.
+
+## **Research work plan**
+
+1. **Phase 1 — Literature review and physical understanding**
+
+   Read Chow, Henderson, García-Alén (2021) and Skokan (2026).
+
+   Understand critical flow, energy, submerged weirs and model assumptions.
+
+   Deliverable: literature matrix and mathematical formulation.
+2. **Phase 2 — Experimental data preparation**
+
+   Download VAMONOS Version 3.
+
+   Extract processed measurements and geometries.
+
+   Classify the nine geometries by suitability for 1D analysis.
+
+   Deliverable: MATLAB experimental database.
+3. **Phase 3 — Basic hydraulic calculations**
+
+   Implement Manning, critical depth and specific energy.
+
+   Deliverable: independent analytical calculations.
+4. **Phase 4 — Standard Step Method**
+
+   Solve gradually varied flow profiles.
+
+   Compare with analytical/reference profiles.
+
+   Deliverable: verified GVF solver.
+5. **Phase 5 — Saint-Venant FVM**
+
+   Implement the conservative equations, HLL flux, Manning friction and bed-slope source treatment.
+
+   Deliverable: working 1D hydraulic solver.
+6. **Phase 6 — Weir representations**
+
+   Implement topography and internal-weir approaches.
+
+   Deliverable: two independent model configurations.
+7. **Phase 7 — Experimental validation**
+
+   Compare water-depth profiles, discharge, headwater and head loss.
+
+   Deliverable: validated numerical results and error metrics.
+8. **Phase 8 — Research experiments**
+
+   Investigate geometry, submergence, cross-sectional non-uniformity, parameter sensitivity and transferability.
+
+   Deliverable: research figures, results and findings.
+9. **Phase 9 — Manuscript preparation**
+
+   Write methodology, results, discussion, limitations and conclusions.
+
+   Deliverable: reproducible research repository and manuscript.
+
+An indicative execution schedule is 12–16 weeks, depending on the time available for numerical development and data interpretation.
+
+## **13. Potential research paper structure**
+
+**Working title:**
+
+*Predictive Transferability and Applicability Limits of One-Dimensional Hydraulic Models for Flow over Different Weir Geometries under Free and Submerged Conditions.*
+
+| Paper section                | What you will demonstrate                 |
+| ---------------------------- | ----------------------------------------- |
+| 1. Introduction              | Why 1D weir modelling matters             |
+| 2. Literature review         | Existing hydraulic models and assumptions |
+| 3. Experimental dataset      | VAMONOS experimental facility and data    |
+| 4. Physical formulation      | Continuity, momentum and energy           |
+| 5. Numerical methodology     | Standard Step and FVM-HLL                 |
+| 6. Weir representation       | Topography versus internal condition      |
+| 7. Model verification        | Analytical and numerical checks           |
+| 8. Experimental validation   | Comparison with VAMONOS                   |
+| 9. Comparative analysis      | Geometry, submergence and transferability |
+| 10. Applicability assessment | Conditions where 1D modelling is reliable |
+| 11. Conclusions              | Engineering findings and limitations      |
+
+## **14. Publication potential and appropriate journals**
+
+This project has a reasonable route towards an applied hydraulic-modelling paper, but publication is not guaranteed.
+
+The manuscript must demonstrate more than code development.
+
+It should establish:
+
+- Independent experimental validation.
+- Consistent calibration and validation.
+- Grid and time-step independence.
+- Physically justified model assumptions.
+- A meaningful contribution beyond the existing 2D studies.
+- Reproducible analysis.
+
+Potential journals to evaluate against the eventual contribution:
+
+- Journal of Hydraulic Research.
+- Journal of Hydroinformatics.
+- Water.
+- Environmental Modelling & Software.
+
+Check current aims, scope, indexing, article types and publication fees before choosing a journal.
+
+# **PART I — WHAT TO DO FIRST**
+
+## **15. Your first implementation milestone**
+
+Do not start with the complete Saint-Venant solver.
+
+Start with the experimental data and basic hydraulics.
+
+The first deliverable should contain:
+
+1. Experimental weir geometry.
+2. Channel dimensions.
+3. Experimental discharge.
+4. Upstream and downstream water levels.
+5. Normal depth and critical depth calculations.
+6. Specific energy calculations.
+7. Manning friction calculations.
+8. Standard Step water-surface profile.
+
+Once this works, you can move towards the finite-volume solver.
+
+### **First MATLAB project checklist**
+
+**Initial implementation checklist**
+
+# **0/11**
+
+Download VAMONOS Version 3
+
+Extract Processed_data.zip
+
+Read Data_package_description.pdf
+
+Read García-Alén et al. (2021)
+
+Identify the 1D-suitable geometries
+
+Create the MATLAB experimental parameter table
+
+Implement Manning's equation
+
+Implement critical depth calculation
+
+Implement specific energy calculation
+
+Implement Standard Step Method
+
+Validate against an independent reference profile
+
+## **16. Final research decisions**
+
+| Item                      | Decision                                            |
+| ------------------------- | --------------------------------------------------- |
+| Project                   | OpenChannelHydraulics_MATLAB                        |
+| Software                  | MATLAB                                              |
+| Dimension                 | 1D                                                  |
+| Primary flow              | Steady experimental flow                            |
+| Additional capability     | Unsteady Saint-Venant equations                     |
+| Initial numerical method  | Standard Step                                       |
+| Advanced numerical method | Finite Volume + HLL                                 |
+| Experimental data         | VAMONOS v3                                          |
+| Weir representation 1     | Physical bed topography                             |
+| Weir representation 2     | Internal hydraulic condition                        |
+| Validation                | Water depth, discharge and head loss                |
+| Research focus            | Cross-geometry transferability and 1D applicability |
+| Final objective           | Defensible engineering applicability assessment     |
+
+**My strongest recommendation:** Treat this as a model-assessment research project, not merely a weir-flow simulation exercise. The most valuable result will be determining when the simplified 1D model works, why its predictions deteriorate, and whether one set of hydraulic parameters can be trusted across different geometries.
+
+The first concrete action is to download `Processed_data.zip` and `Data_package_description.pdf` from [VAMONOS Version 3](https://zenodo.org/records/5062775?utm_source=chatgpt.com). Those files will determine the exact experimental cases, boundary conditions and geometry we use in the MATLAB implementation.

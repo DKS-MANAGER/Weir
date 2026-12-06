@@ -1,0 +1,9 @@
+# MATLAB
+*.asv
+*.mex*
+*.slx.autosave
+
+# Large raw experimental data & PDFs
+02_Data/VAMONOS/
+*.zip
+*.pdf

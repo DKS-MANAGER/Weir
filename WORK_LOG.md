@@ -1,0 +1,44 @@
+# Work Log — Open-Channel Hydraulics over Weirs
+
+## Phase 1: Workspace Setup & Theoretical Baseline
+- Scaffolded `F:\Weir\` following `F:\Dam_Break\` conventions (`01_Theory/` through `10_Paper/`).
+- Created `setup_project.m`, `README.md`, and `WORK_LOG.md`.
+- Locked governing equations, weir representations, and literature matrix in `01_Theory/`:
+  - `equations.md` (Manning, GVF Standard Step, conservative 1D Saint-Venant).
+  - `weir_theory.md` (free vs. submerged flow, bed topography vs. internal discharge relation).
+  - `literature_matrix.md` (Chow 1959, Henderson 1966, Bos 1989, Toro 2009, García-Alén et al. 2021, Skokan et al. 2026).
+
+## Phase 2: Basic Hydraulics & Verification Gate E0
+- Implemented `03_Basic_Hydraulics/`: `parameters.m`, `manning_friction.m`, `normal_depth.m`, `critical_depth.m`, `specific_energy.m`.
+- Verified via `07_Validation/analytical_validation.m` in MATLAB R2026b:
+  - **E0 PASSED:** `yc = 0.071594 m` (`Frc = 1.000000`), `yn = 0.121060 m` (`Sf = 0.001000 == S0`).
+
+## Phase 3: Standard Step GVF Solver & Verification Gate E1
+- Implemented `04_GVF_Model/standard_step.m` (subcritical upstream-marching & supercritical downstream-marching with `fzero` bracketing).
+- Verified via `04_GVF_Model/verify_gvf.m`:
+  - **E1 PASSED:** Uniform flow max error `1.53e-16 m`; M1 backwater `y(0) = 0.2520 m -> y(L) = 0.2500 m` (`max Fr = 0.153`).
+
+## Phase 4: 1D Saint-Venant FVM Solver & Verification Gate E2
+- Implemented `05_SaintVenant_Model/hll_flux.m` (HLL Riemann solver) and `shallow_water.m` (hydrostatic reconstruction for well-balanced bed-slope source, semi-implicit Manning friction, adaptive CFL time-stepping).
+- Verified via `05_SaintVenant_Model/verify_sv.m`:
+  - **E2 PASSED:** Lake-at-rest error `5.55e-17 m`; flat-bed M1 match against Standard Step `4.15e-05 m` (`iter = 7927`, `mass_err = 7.09e-04`).
+
+## Phase 5: Dual Weir Models & Numerical Research Suite (`06_Weir_Models/`, `08_Research/`)
+- Implemented `weir_topography.m` and `internal_weir.m`.
+- Ran `submergence_analysis.m` (`y_down = 0.08–0.30 m`):
+  - Free flow (`y_down <= 0.22 m`): `y_up ≈ 0.2679 m`, `Q_internal ≈ 0.02935 m³/s` (`EQ = 2.18%`).
+  - Submerged flow (`y_down = 0.26, 0.30 m`): `y_up` rises to `0.2811 m` and `0.3114 m`.
+  - Saved `09_Results/tables/submergence_comparison.csv` & `09_Results/figures/fig_submergence_comparison.png`.
+- Ran `grid_independence.m` (`dx = 0.20, 0.10, 0.05 m`): `y_up = 0.2728, 0.2680, 0.2636 m` (`grid_independence.csv`).
+- Ran `sensitivity_analysis.m` (`n = 0.010, 0.012, 0.015`): `y_up = 0.2675, 0.2680, 0.2688 m` (`manning_sensitivity.csv`).
+- Ran `geometry_comparison.m`: `BroadCrested_Rect = 0.2739 m`, `BroadCrested_Trap = 0.2680 m`, `ShortCrested_Tri = 0.2625 m` (`geometry_comparison.csv`, `fig_geometry_comparison.png`).
+
+## Phase 6: VAMONOS v3 Experimental Data Ingestion & Validation (`07_Validation/`)
+- Inspected `02_Data/VAMONOS/Matlab_files/Matlab_files/DrawWeir.m` to confirm longitudinal (`X-axis`) vs. transverse (`Y-axis`) coordinate conventions.
+- Updated `07_Validation/read_vamonos_data.m` and ran `07_Validation/experimental_validation.m`:
+  - Summarized all 18 detailed VAMONOS tests (`09_Results/tables/vamonos_all_tests_summary.csv`).
+  - Validated 1D FVM on `Weir3-Rect` (`MAE = 22.76 mm` free, `6.91 mm` submerged) and `Weir4-RectSlope` (`MAE = 36.17 mm` free, `10.47 mm` submerged).
+  - Saved `09_Results/tables/experimental_validation.csv` and `09_Results/figures/fig_vamonos_validation.png`.
+
+## Phase 7: Manuscript Preparation (`10_Paper/`)
+- Created `10_Paper/manuscript/manuscript_outline.md` (11-section structure).
