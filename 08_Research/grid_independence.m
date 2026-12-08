@@ -1,24 +1,40 @@
 function grid_independence()
-% GRID_INDEPENDENCE E8: Grid refinement study for Topography FVM weir model.
+% GRID_INDEPENDENCE E8: Grid & CFL sensitivity on actual Weir 4 VAMONOS geometry.
     setup_project();
     p = parameters();
-    Q_in = 0.030; y_down = 0.22;
-    P = 0.15; Lc = 0.50; x_cs = 7.0;
+    L = 1.2; Q_in = 0.02803; y_down = 0.14696;
+    x_weir = 1.2 - 0.805;
 
-    dx_list = [0.20, 0.10, 0.05];
+    dx_list = [0.05, 0.025, 0.0125];
     y_up = zeros(size(dx_list));
 
     for k = 1:numel(dx_list)
         dx = dx_list(k);
-        x = 0:dx:p.L;
-        zb = weir_topography(x, P, Lc, x_cs, 0.20, 0.20);
-        opts.CFL = 0.4; opts.max_iter = 40000; opts.tol_y = 1e-6; opts.tol_q = 1e-6;
-        [y_sv, ~, ~] = shallow_water(x, zb, p.B, p.n, Q_in, y_down, opts);
-        y_up(k) = y_sv(find(x >= 4.0, 1));
+        x = 0:dx:L;
+        zb = weir_topography(x, 0.200, 0.0, x_weir, 0.0, 0.396);
+        opts.CFL = 0.4; opts.max_iter = 80000; opts.tol_y = 1e-6; opts.tol_q = 1e-6;
+        opts.y_init = max(y_down + 0.08 - zb, 0.04);
+        [y_sv, ~, info] = shallow_water(x, zb, p.B, p.n, Q_in, y_down, opts);
+        assert(info.converged, 'Grid independence run did not converge at dx=%.4f', dx);
+        y_up(k) = y_sv(2);
+    end
+
+    % CFL sensitivity at dx = 0.025 m
+    cfl_list = [0.2, 0.4, 0.5];
+    y_up_cfl = zeros(size(cfl_list));
+    x = 0:0.025:L;
+    zb = weir_topography(x, 0.200, 0.0, x_weir, 0.0, 0.396);
+    for k = 1:numel(cfl_list)
+        opts.CFL = cfl_list(k); opts.max_iter = 80000; opts.tol_y = 1e-6; opts.tol_q = 1e-6;
+        opts.y_init = max(y_down + 0.08 - zb, 0.04);
+        [y_sv, ~, info] = shallow_water(x, zb, p.B, p.n, Q_in, y_down, opts);
+        assert(info.converged, 'CFL run did not converge at CFL=%.2f', cfl_list(k));
+        y_up_cfl(k) = y_sv(2);
     end
 
     T = table(dx_list(:), y_up(:), 'VariableNames', {'dx_m', 'y_up_m'});
     outDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), '09_Results', 'tables');
     writetable(T, fullfile(outDir, 'grid_independence.csv'));
     disp(T);
+    fprintf('CFL sensitivity (0.2, 0.4, 0.5) y_up: %.6f, %.6f, %.6f m\n', y_up_cfl);
 end

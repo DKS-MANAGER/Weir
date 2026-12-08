@@ -34,11 +34,16 @@
 - Ran `geometry_comparison.m`: `BroadCrested_Rect = 0.2739 m`, `BroadCrested_Trap = 0.2680 m`, `ShortCrested_Tri = 0.2625 m` (`geometry_comparison.csv`, `fig_geometry_comparison.png`).
 
 ## Phase 6: VAMONOS v3 Experimental Data Ingestion & Validation (`07_Validation/`)
-- Inspected `02_Data/VAMONOS/Matlab_files/Matlab_files/DrawWeir.m` to confirm longitudinal (`X-axis`) vs. transverse (`Y-axis`) coordinate conventions.
-- Updated `07_Validation/read_vamonos_data.m` and ran `07_Validation/experimental_validation.m`:
+- Inspected `02_Data/VAMONOS/Matlab_files/Matlab_files/DrawWeir.m` and `TestReader.m` to confirm physical axes (`raw Y` = longitudinal, `raw X` = transverse).
+- Fixed `read_vamonos_data.m` (`x_long_section_m`, `Y=0` downstream verification) and `internal_weir.m` (García-Alén et al. 2021 two-branch relation, `0.67` threshold).
+- Updated `experimental_validation.m` (`P = 0.200 m`, reversed longitudinal coordinates, `y_down = z_sec_mean_m(1)`, `dx = 0.025 m`, `info.converged` enforced):
   - Summarized all 18 detailed VAMONOS tests (`09_Results/tables/vamonos_all_tests_summary.csv`).
-  - Validated 1D FVM on `Weir3-Rect` (`MAE = 22.76 mm` free, `6.91 mm` submerged) and `Weir4-RectSlope` (`MAE = 36.17 mm` free, `10.47 mm` submerged).
+  - `Weir 3: Rect` — Free: `MAE = 38.79 mm`, Submerged: `MAE = 14.57 mm`.
+  - `Weir 4: RectSlope` — Free: `MAE = 24.46 mm`, Submerged: `MAE = 19.91 mm`.
   - Saved `09_Results/tables/experimental_validation.csv` and `09_Results/figures/fig_vamonos_validation.png`.
+- Ran `08_Research/all_weirs_1d_applicability.m` across all 18 VAMONOS tests (Weirs 1–9, Free & Submerged):
+  - Saved `09_Results/tables/all_weirs_1d_applicability.csv` and `09_Results/figures/fig_applicability_cv_vs_mae.png`.
+  - Submerged MAE (`14.57–37.18 mm`) is consistently lower than Free-flow MAE (`34.97–59.84 mm`).
 
 ## Phase 7: Manuscript Preparation (`10_Paper/`)
 - Created `10_Paper/manuscript/manuscript_outline.md` (11-section structure).

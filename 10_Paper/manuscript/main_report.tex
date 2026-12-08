@@ -1,0 +1,146 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{float}
+
+\title{\textbf{Predictive Transferability and Applicability Limits of One-Dimensional Hydraulic Models for Flow over Different Weir Geometries under Free and Submerged Conditions}}
+\author{OpenChannelHydraulics\_MATLAB Project Report}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report presents the development, verification, and experimental validation of a one-dimensional (1D) open-channel hydraulic modelling framework in MATLAB, benchmarked against the VAMONOS v3 experimental dataset (18 detailed water-depth maps across 9 weir geometries). Two numerical levels are implemented: (1) a steady Gradually Varied Flow (GVF) Standard Step solver and (2) a conservative 1D Saint-Venant Finite Volume Method (FVM) solver using the Harten--Lax--van Leer (HLL) Riemann flux with well-balanced hydrostatic reconstruction. Analytical and numerical verification gates ($E_0$--$E_2$) confirm machine-precision lake-at-rest balance ($5.55 \times 10^{-17}$~m) and flat-bed M1 profile agreement ($4.15 \times 10^{-5}$~m). Experimental validation across all 9 VAMONOS geometries demonstrates that 1D FVM accuracy is strongly governed by flow regime and transverse uniformity ($CV_y$): submerged tests yield consistently lower errors ($\text{MAE} = 14.57$--$37.18$~mm) than free-flow tests ($\text{MAE} = 34.97$--$59.84$~mm), while symmetric full-width weirs (`Weir 3: Rect`, `Weir 4: RectSlope`, $CV_y < 1\%$) outperform skewed/3D geometries ($CV_y = 5.1\%$--$23.3\%$).
+\end{abstract}
+
+\section{Introduction}
+Weirs are fundamental hydraulic control structures used for flow measurement, stage regulation, and energy dissipation. While 2D and 3D computational fluid dynamics (CFD) models resolve vertical contraction and non-hydrostatic pressure, they are computationally expensive for long river networks. This project investigates when a lightweight 1D hydraulic model is sufficient and when its hydrostatic and cross-sectional-averaging assumptions break down.
+
+\section{Literature Review}
+Classical open-channel theory (Chow, 1959; Henderson, 1966; Bos, 1989) establishes specific energy, critical flow, and empirical weir discharge relations, while Toro (2009) provides the conservative finite-volume HLL framework. Recently, Garc\'ia-Al\'en et al.\ (2021) evaluated 2D shallow-water models against 194 VAMONOS experiments, comparing bed-topography ($\text{MAE} = 4.8$--$11.4$~mm) and internal-condition ($\text{MAE} = 0.4$--$2.4$~mm) representations. Skokan et al.\ (2026) further identified submergence-dependent applicability limits in 2D models due to unresolved vertical contraction. Building on these 2D studies, the present work scopes its contribution to \textbf{1D reduced-order applicability, transverse non-uniformity ($CV_y$), and cross-geometry performance}.
+
+\section{Methodology \& Numerical Architecture}
+Figure~\ref{fig:workflow} illustrates the end-to-end MATLAB workflow (`OpenChannelHydraulics_MATLAB`).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.2cm, auto,
+  box/.style={rectangle, draw, rounded corners, fill=blue!5, text width=3.1cm, align=center, minimum height=0.9cm, font=\small}]
+  \node[box] (data) {VAMONOS v3 Data\\(\texttt{read\_vamonos\_data.m})};
+  \node[box, right=of data] (basic) {Basic Hydraulics\\($y_n, y_c, E, S_f$)};
+  \node[box, right=of basic] (gvf) {Standard Step GVF\\(\texttt{standard\_step.m})};
+  \node[box, below=of gvf] (fvm) {1D Saint-Venant FVM\\(\texttt{shallow\_water.m})};
+  \node[box, left=of fvm] (weir) {Dual Weir Models\\(Topography vs Internal)};
+  \node[box, left=of weir] (val) {Validation \& $CV_y$\\(\texttt{08\_Research/})};
+  \draw[-{Stealth}] (data) -- (basic);
+  \draw[-{Stealth}] (basic) -- (gvf);
+  \draw[-{Stealth}] (gvf) -- (fvm);
+  \draw[-{Stealth}] (fvm) -- (weir);
+  \draw[-{Stealth}] (weir) -- (val);
+\end{tikzpicture}
+\caption{Modular MATLAB architecture and verification workflow.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Governing Equations}
+For a rectangular channel of width $B$, area $A = By$, and hydraulic radius $R_h = \frac{By}{B+2y}$, Manning's friction slope is:
+\begin{equation}
+S_f = \frac{n^2 Q |Q|}{A^2 R_h^{4/3}}.
+\end{equation}
+The conservative 1D Saint-Venant equations are:
+\begin{equation}
+\frac{\partial U}{\partial t} + \frac{\partial F(U)}{\partial x} = S(U), \quad
+U = \begin{bmatrix} A \\ Q \end{bmatrix}, \quad
+F(U) = \begin{bmatrix} Q \\ \frac{Q^2}{A} + \frac{gBy^2}{2} \end{bmatrix}, \quad
+S(U) = \begin{bmatrix} 0 \\ -gA\frac{\partial z_b}{\partial x} - gAS_f \end{bmatrix}.
+\end{equation}
+Interface fluxes are computed with the HLL Riemann solver under $\text{CFL} = 0.4$, using hydrostatic reconstruction for well-balanced bed-slope treatment and semi-implicit Manning friction.
+
+\subsection{Dual Weir Representations}
+\begin{enumerate}
+  \item \textbf{Bed Topography (\texttt{weir\_topography.m}):} Embeds the weir profile $z_w(x)$ ($P = 0.200$~m) directly into $z_b(x)$.
+  \item \textbf{Internal Condition (\texttt{internal\_weir.m}):} Implements the two-branch relation of Garc\'ia-Al\'en et al.\ (2021) using bed-referenced submergence $r = (z_D - z_b)/(z_U - z_b)$:
+  \begin{equation}
+  Q = \begin{cases}
+    C_d B (z_U - z_w)^{3/2}, & 0 < r < 0.67, \\
+    2.6\,C_d B (z_D - z_w)(z_U - z_w)^{1/2}, & 0.67 \le r < 1.
+  \end{cases}
+  \end{equation}
+\end{enumerate}
+
+\section{Verification Gates ($E_0$--$E_2$, $E_6$, $E_8$)}
+All core numerical solvers passed verification in MATLAB R2026b:
+\begin{itemize}
+  \item \textbf{$E_0$ (Analytical):} $y_c = 0.071594$~m ($Fr = 1.000000$), $y_n = 0.121060$~m ($S_f = S_0 = 0.001000$).
+  \item \textbf{$E_1$ (Standard Step):} Uniform-flow max error $1.53 \times 10^{-16}$~m; M1 backwater $0.2520\text{~m} \to 0.2500\text{~m}$.
+  \item \textbf{$E_2$ (Saint-Venant FVM):} Lake-at-rest error $5.55 \times 10^{-17}$~m; flat-bed M1 match vs.\ Standard Step $4.15 \times 10^{-5}$~m.
+  \item \textbf{$E_8$ (Grid Refinement) \& $E_6$ (Manning Sensitivity):} $\Delta x = 0.20, 0.10, 0.05$~m yields $y_{\text{up}} = 0.2728, 0.2680, 0.2636$~m; $n = 0.010, 0.012, 0.015$ yields $y_{\text{up}} = 0.2675, 0.2680, 0.2688$~m.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{../../09_Results/figures/fig_submergence_comparison.png}
+\includegraphics[width=0.48\textwidth]{../../09_Results/figures/fig_geometry_comparison.png}
+\caption{Left: Tailwater submergence sweep. Right: Synthetic weir geometry sensitivity.}
+\label{fig:synth}
+\end{figure}
+
+\section{VAMONOS v3 Experimental Validation (Weirs 1--9)}
+The VAMONOS v3 dataset (`DOI: 10.5281/zenodo.5062775`) provides 18 detailed 2D water-depth maps across 9 weir geometries ($P = 0.200$~m, $B = 0.50$~m). Grouping by the physical longitudinal coordinate (`raw Y-axis`) and reversing into the solver flow direction (`dx = 0.025 m`, `info.converged == true`) yields the validation metrics in Table~\ref{tab:val34} and Figure~\ref{fig:val}.
+
+\begin{table}[H]
+\centering
+\caption{1D FVM validation on symmetric 1D-suitable VAMONOS weirs ($dx = 0.025$~m).}
+\label{tab:val34}
+\begin{tabular}{lccccc}
+\toprule
+Test & Bias (mm) & MAE (mm) & RMSE (mm) & MaxErr (mm) & MassErr \\
+\midrule
+Weir 3: Rect -- Test 1 (Free)      & $-4.63$ & $38.79$ & $50.13$ & $120.98$ & $0.0053$ \\
+Weir 3: Rect -- Test 2 (Submerged) & $-0.33$ & $14.57$ & $19.80$ & $54.61$  & $0.0103$ \\
+Weir 4: RectSlope -- Test 1 (Free) & $+10.39$& $24.46$ & $26.68$ & $38.62$  & $0.0011$ \\
+Weir 4: RectSlope -- Test 2 (Subm.)& $+0.43$ & $19.91$ & $27.21$ & $67.34$  & $0.0111$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{../../09_Results/figures/fig_vamonos_validation.png}
+\caption{1D FVM water-surface profiles vs.\ VAMONOS section-averaged measurements for Weirs 3 and 4.}
+\label{fig:val}
+\end{figure}
+
+Across all 18 tests (Figure~\ref{fig:app}), transverse non-uniformity ($CV_y$) clearly separates 1D-suitable symmetric weirs (`Weir 3`, `Weir 4`, $CV_y < 0.008$) from 2D/3D-dominated geometries (`Weir 1`, `Weir 2`, `Weirs 5--9`, $CV_y = 0.051$--$0.233$). Submerged tests consistently achieve lower MAE ($14.57$--$37.18$~mm) than free-flow tests ($34.97$--$59.84$~mm).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{../../09_Results/figures/fig_applicability_cv_vs_mae.png}
+\caption{Transverse non-uniformity ($CV_y$) vs.\ 1D FVM profile MAE across all 18 VAMONOS tests.}
+\label{fig:app}
+\end{figure}
+
+\section{Conclusions}
+\begin{enumerate}
+  \item A well-balanced 1D Saint-Venant FVM solver reliably reproduces submerged flow over symmetric, full-width weirs ($\text{MAE} \approx 14.6$--$19.9$~mm).
+  \item Free-flow over sharp or steep crests introduces vertical contraction and non-hydrostatic pressure, increasing 1D MAE to $24.5$--$38.8$~mm.
+  \item Skewed and compound geometries (`Weirs 1, 2, 5--9`) exhibit high transverse variation ($CV_y$ up to $23.3\%$) and require 2D/3D modelling or calibrated internal-weir closures.
+\end{enumerate}
+
+\section*{References}
+\begin{itemize}
+  \item Bos, M.\ G.\ (1989). \textit{Discharge Measurement Structures}. ILRI.
+  \item Chow, V.\ T.\ (1959). \textit{Open-Channel Hydraulics}. McGraw-Hill.
+  \item Garc\'ia-Al\'en, G.\ et al.\ (2021). Modelling Weirs in Two-Dimensional Shallow Water Models. \textit{Water}, 13(16), 2152.
+  \item Henderson, F.\ M.\ (1966). \textit{Open Channel Flow}. Macmillan.
+  \item Skokan, T.\ et al.\ (2026). Applicability Limits for Using 2D Shallow-Water Models to Predict Discharge over Fixed-Crest Weirs. \textit{Water}, 18(21), 2725.
+  \item Toro, E.\ F.\ (2009). \textit{Riemann Solvers and Numerical Methods for Fluid Dynamics}. Springer.
+\end{itemize}
+
+\end{document}

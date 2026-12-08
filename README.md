@@ -50,7 +50,8 @@ experimental_validation(); % VAMONOS v3 summary (18 tests) + Weir3/Weir4 validat
 submergence_analysis();    % Tailwater sweep: Topography FVM vs Internal Weir
 grid_independence();       % E8: Grid refinement (dx = 0.20, 0.10, 0.05 m)
 sensitivity_analysis();    % E6: Manning's n sensitivity (0.010, 0.012, 0.015)
-geometry_comparison();     % E7: Broad-crested vs short-crested profiles
+geometry_comparison();       % E7: Broad-crested vs short-crested profiles
+all_weirs_1d_applicability();% 1D FVM applicability across all 18 VAMONOS tests (Weirs 1-9)
 ```
 
 ---
@@ -59,6 +60,6 @@ geometry_comparison();     % E7: Broad-crested vs short-crested profiles
 - **E0 (Analytical):** `yc = 0.071594 m` (`Fr = 1.000000`), `yn = 0.121060 m` (`Sf = 0.001000 == S0`).
 - **E1 (Standard Step):** Uniform flow max error `1.53e-16 m`; M1 backwater `y(0) = 0.2520 m -> y(L) = 0.2500 m`.
 - **E2 (Saint-Venant FVM):** Lake-at-rest well-balanced error `5.55e-17 m`; flat-bed M1 match against Standard Step `4.15e-05 m`.
-- **VAMONOS v3 Validation (`Weir3-Rect` & `Weir4-RectSlope`):**
-  - Submerged flow MAE: `6.91 mm` (`Weir3`), `10.47 mm` (`Weir4`).
-  - Free flow MAE: `22.76 mm` (`Weir3`), `36.17 mm` (`Weir4`) — reflecting non-hydrostatic crest effects in 1D hydrostatic models.
+- **VAMONOS v3 Validation (`Weir3-Rect` & `Weir4-RectSlope`, 18 detailed tests):**
+  - `Weir 3: Rect` — Free: `MAE = 38.79 mm`, Submerged: `MAE = 14.57 mm`.
+  - `Weir 4: RectSlope` — Free: `MAE = 24.46 mm`, Submerged: `MAE = 19.91 mm`.

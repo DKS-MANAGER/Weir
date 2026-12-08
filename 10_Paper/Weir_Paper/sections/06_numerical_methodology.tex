@@ -1,0 +1,6 @@
+\section{Numerical Methodology}
+Two complementary solvers are implemented in MATLAB:
+\begin{itemize}
+  \item \textbf{Standard Step Method (\texttt{standard\_step.m}):} Solves steady Gradually Varied Flow (GVF) via bracketed root-finding, splitting subcritical and supercritical reaches at critical sections ($Fr = 1$).
+  \item \textbf{1D Saint-Venant FVM (\texttt{shallow\_water.m}):} Evaluates intercell fluxes with the HLL Riemann solver \cite{toro2009}, discretizes bed-slope source terms via hydrostatic reconstruction \cite{audusse2004}, applies semi-implicit Manning friction, and marches in pseudo-time under $\text{CFL} = 0.4$ until steady-state convergence ($\max|\Delta y| < 10^{-6}$~m, $\max|\Delta Q| < 10^{-6}\text{ m}^3/\text{s}$).
+\end{itemize}

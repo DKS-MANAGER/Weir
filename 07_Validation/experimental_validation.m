@@ -1,86 +1,73 @@
 function experimental_validation()
-% EXPERIMENTAL_VALIDATION Validate 1D models against VAMONOS v3 dataset.
+% EXPERIMENTAL_VALIDATION Validate 1D FVM on Weir 3 (coupled internal) & Weir 4 (topography)
+%   over the exact 1.2 m VAMONOS measurement window (outlet at x = 1.2 m == raw Y = 0).
     setup_project();
     p = parameters();
     baseDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
         '02_Data', 'VAMONOS', 'Processed_data', 'Processed_data');
     outDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), '09_Results');
 
-    % 1. Summarize all 18 detailed VAMONOS tests (9 geometries x 2 tests)
-    txtFiles = dir(fullfile(baseDir, '*', 'W*Test*_Result.txt'));
-    nFiles = numel(txtFiles);
-    titles = cell(nFiles, 1);
-    Q_all = zeros(nFiles, 1);
-    Y0_all = zeros(nFiles, 1);
-    CV_mean = zeros(nFiles, 1);
-    CV_max = zeros(nFiles, 1);
+    L = 1.2; dx = 0.025;
+    x = 0:dx:L;
+    x_weir = 1.2 - 0.805; % 0.395 m
+    i_weir = find(x >= x_weir, 1);
 
-    for k = 1:nFiles
-        fp = fullfile(txtFiles(k).folder, txtFiles(k).name);
-        t = read_vamonos_data(fp);
-        titles{k} = t.title;
-        Q_all(k) = t.Q_m3s;
-        Y0_all(k) = t.Y0_level_m;
-        CV_mean(k) = mean(t.CV_y);
-        CV_max(k) = max(t.CV_y);
-    end
-
-    T_all = table(titles, Q_all, Y0_all, CV_mean, CV_max, ...
-        'VariableNames', {'Test', 'Q_m3s', 'Y0_m', 'Mean_CV_y', 'Max_CV_y'});
-    writetable(T_all, fullfile(outDir, 'tables', 'vamonos_all_tests_summary.csv'));
-    disp(T_all);
-
-    % 2. 1D FVM validation on symmetric 1D-suitable weirs (Weir3-Rect & Weir4-RectSlope)
     cases = { ...
-        'Weir3-Rect\W3Test1_Result.txt',      0.15, 0.50, 0.0,  0.0; ...
-        'Weir3-Rect\W3Test2_Result.txt',      0.15, 0.50, 0.0,  0.0; ...
-        'Weir4-RectSlope\W4Test1_Result.txt', 0.15, 0.50, 0.30, 0.30; ...
-        'Weir4-RectSlope\W4Test2_Result.txt', 0.15, 0.50, 0.30, 0.30  ...
+        'Weir3-Rect\W3Test1_Result.txt',      'internal', 1.99; ...
+        'Weir3-Rect\W3Test2_Result.txt',      'internal', 1.99; ...
+        'Weir4-RectSlope\W4Test1_Result.txt', 'topo',     0.0;  ...
+        'Weir4-RectSlope\W4Test2_Result.txt', 'topo',     0.0   ...
     };
 
     nC = size(cases, 1);
     c_names = cell(nC, 1);
+    Bias_mm = zeros(nC, 1);
     MAE_mm = zeros(nC, 1);
     RMSE_mm = zeros(nC, 1);
     MaxErr_mm = zeros(nC, 1);
+    MassErr = zeros(nC, 1);
 
-    dx = 0.05;
-    x = 0:dx:p.L;
-    opts.CFL = 0.4; opts.max_iter = 30000; opts.tol_y = 1e-6; opts.tol_q = 1e-6;
+    opts.CFL = 0.4; opts.max_iter = 150000; opts.tol_y = 1e-6; opts.tol_q = 1e-6;
 
     fig = figure('Visible', 'off');
     for k = 1:nC
         t = read_vamonos_data(fullfile(baseDir, cases{k, 1}));
         c_names{k} = t.title;
-        P = cases{k, 2}; Lc = cases{k, 3}; sU = cases{k, 4}; sD = cases{k, 5};
-        zb = weir_topography(x, P, Lc, 7.0, sU, sD);
+        y_down = t.z_sec_mean_m(1); % raw Y = 0 -> x = 1.2 m (exact outlet)
 
-        % Map VAMONOS longitudinal coordinate (centered near weir) to flume x
-        y_down = min(t.z_sec_mean_m(end), max(t.z_sec_mean_m));
-        opts.y_init = max(y_down + 0.02 - zb, 0.04);
-        [y_sv, ~, ~] = shallow_water(x, zb, p.B, p.n, t.Q_m3s, y_down, opts);
+        if strcmp(cases{k, 2}, 'internal')
+            zb = zeros(size(x));
+            [y_sv, ~, info] = solve_internal_weir_steady(x, zb, p.B, p.n, t.Q_m3s, y_down, i_weir, 0.200, cases{k, 3});
+        else
+            zb = weir_topography(x, 0.200, 0.0, x_weir, 0.0, 0.396);
+            opts.y_init = max(y_down + 0.08 - zb, 0.04);
+            [y_sv, ~, info] = shallow_water(x, zb, p.B, p.n, t.Q_m3s, y_down, opts);
+        end
+        assert(info.converged, 'Solver did not converge for %s', t.title);
 
-        % Align measured y_sec_m relative to weir start (x_cs = 7.0 m)
-        x_meas = 7.0 + t.y_sec_m;
+        x_meas = 1.2 - t.x_long_section_m;
         H_sim = interp1(x, y_sv + zb, x_meas, 'linear', 'extrap');
         m = error_metrics(H_sim, t.z_sec_mean_m);
+
+        Bias_mm(k) = mean(H_sim(:) - t.z_sec_mean_m(:)) * 1000;
         MAE_mm(k) = m.MAE * 1000;
         RMSE_mm(k) = m.RMSE * 1000;
         MaxErr_mm(k) = m.MaxErr * 1000;
+        MassErr(k) = info.mass_err;
 
         subplot(2, 2, k);
         plot(x, y_sv + zb, 'b-', 'LineWidth', 1.4); hold on;
         plot(x_meas, t.z_sec_mean_m, 'ro', 'MarkerSize', 4);
         plot(x, zb, 'k-', 'LineWidth', 1.0);
-        xlim([5.5, 9.5]); grid on;
+        xlim([0, 1.2]); grid on;
         title(sprintf('%s (MAE=%.1f mm)', t.title, MAE_mm(k)), 'FontSize', 9);
         xlabel('x (m)'); ylabel('Elevation (m)');
     end
     saveas(fig, fullfile(outDir, 'figures', 'fig_vamonos_validation.png'));
     close(fig);
 
-    T_val = table(c_names, MAE_mm, RMSE_mm, MaxErr_mm, ...
-        'VariableNames', {'Test', 'MAE_mm', 'RMSE_mm', 'MaxErr_mm'});
+    T_val = table(c_names, Bias_mm, MAE_mm, RMSE_mm, MaxErr_mm, MassErr, ...
+        'VariableNames', {'Test', 'Bias_mm', 'MAE_mm', 'RMSE_mm', 'MaxErr_mm', 'MassErr'});
     writetable(T_val, fullfile(outDir, 'tables', 'experimental_validation.csv'));
     disp(T_val);
 end

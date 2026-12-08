@@ -1,0 +1,19 @@
+\section{Mathematical Formulation}
+For a rectangular channel of width $B$ and area $A = By$, Manning's friction slope is:
+\begin{equation}
+S_f = \frac{n^2 Q |Q|}{A^2 R_h^{4/3}}, \quad R_h = \frac{By}{B + 2y}.
+\end{equation}
+The conservative 1D Saint-Venant equations are:
+\begin{equation}
+\frac{\partial U}{\partial t} + \frac{\partial F(U)}{\partial x} = S(U), \quad
+U = \begin{bmatrix} A \\ Q \end{bmatrix}, \quad
+F(U) = \begin{bmatrix} Q \\ \frac{Q^2}{A} + \frac{gBy^2}{2} \end{bmatrix}, \quad
+S(U) = \begin{bmatrix} 0 \\ -gA\frac{\partial z_b}{\partial x} - gAS_f \end{bmatrix}.
+\end{equation}
+For the internal-weir representation, the two-branch relation of Garc\'ia-Al\'en et al.\ \cite{garciaalen2021} uses bed-referenced submergence $r = (z_D - z_b)/(z_U - z_b)$:
+\begin{equation}
+Q = \begin{cases}
+  C_d B (z_U - z_w)^{3/2}, & 0 < r < 0.67, \\
+  2.6\,C_d B (z_D - z_w)(z_U - z_w)^{1/2}, & 0.67 \le r < 1.
+\end{cases}
+\end{equation}

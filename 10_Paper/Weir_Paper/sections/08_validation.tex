@@ -1,0 +1,25 @@
+\section{Experimental Validation}
+Table~\ref{tab:sym_val} and Figure~\ref{fig:val_sym} present 1D FVM validation ($\Delta x = 0.025$~m) for the two transversely uniform VAMONOS geometries (\texttt{Weir 3: Rect} and \texttt{Weir 4: RectSlope}, $\text{Mean } CV_y < 0.008$). All runs converged with mass-conservation residuals $\le 1.11\%$.
+
+\begin{table}[H]
+\centering
+\caption{1D FVM validation metrics for symmetric full-width VAMONOS weirs ($\Delta x = 0.025$~m).}
+\label{tab:sym_val}
+\begin{tabular}{lccccc}
+\toprule
+Test Case & Bias (mm) & MAE (mm) & RMSE (mm) & MaxErr (mm) & MassErr \\
+\midrule
+Weir 3: Rect -- Test 1 (Free)       & $-9.26$  & $31.71$ & $48.11$ & $117.93$ & $0.0000$ \\
+Weir 3: Rect -- Test 2 (Submerged)  & $+7.00$  & $19.19$ & $25.87$ & $50.38$  & $0.0000$ \\
+Weir 4: RectSlope -- Test 1 (Free)  & $+8.14$  & $21.30$ & $24.45$ & $38.75$  & $0.0002$ \\
+Weir 4: RectSlope -- Test 2 (Subm.) & $+0.13$  & $19.25$ & $27.08$ & $71.30$  & $0.0004$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{../../../09_Results/figures/fig_vamonos_validation.png}
+\caption{Simulated 1D FVM water-surface profiles versus VAMONOS section-averaged measurements for Weir~3 and Weir~4.}
+\label{fig:val_sym}
+\end{figure}

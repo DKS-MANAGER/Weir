@@ -1,0 +1,39 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{float}
+
+\title{\textbf{Predictive Assessment of One-Dimensional Hydraulic Models for Flow over Different Weir Geometries under Free and Submerged Conditions}}
+\author{OpenChannelHydraulics\_MATLAB Research Group}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+One-dimensional (1D) depth-averaged hydraulic models remain essential for basin-scale river and flood-routing simulations where two- and three-dimensional (2D/3D) non-hydrostatic solvers are computationally prohibitive. This study evaluates a conservative 1D Saint-Venant finite-volume solver—using the Harten--Lax--van Leer (HLL) Riemann flux and well-balanced hydrostatic reconstruction—against 18 detailed laboratory water-depth maps spanning nine weir geometries from the VAMONOS v3 dataset. After enforcing physical longitudinal--transverse coordinate mapping, exact 0.200~m crest heights, and downstream boundary datums, we quantify the relationship between experimental transverse non-uniformity ($CV_y$) and 1D profile error. Results show that 1D hydrostatic modelling achieves strong accuracy for symmetric, full-width weirs under submerged flow ($\text{MAE} = 14.57$--$19.91$~mm, $CV_y < 0.008$), whereas free-flow regimes ($\text{MAE} = 24.46$--$38.79$~mm) and skewed or compound geometries ($CV_y = 0.051$--$0.233$, $\text{MAE}$ up to $59.84$~mm) define clear limits of 1D applicability.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Open-channel flow; Saint-Venant equations; Finite Volume Method; HLL flux; Weir hydraulics; VAMONOS dataset; Applicability limits.
+
+\input{sections/01_introduction}
+\input{sections/02_literature_review}
+\input{sections/03_research_objectives}
+\input{sections/04_experimental_dataset}
+\input{sections/05_mathematical_formulation}
+\input{sections/06_numerical_methodology}
+\input{sections/07_verification}
+\input{sections/08_validation}
+\input{sections/09_results_discussion}
+\input{sections/10_applicability}
+\input{sections/11_conclusions}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

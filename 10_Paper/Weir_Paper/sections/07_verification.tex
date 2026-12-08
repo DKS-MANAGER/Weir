@@ -1,0 +1,7 @@
+\section{Model Verification}
+Prior to experimental validation, the solvers passed three independent verification gates in MATLAB R2026b:
+\begin{itemize}
+  \item \textbf{Analytical ($E_0$):} Critical depth $y_c = 0.071594$~m ($Fr = 1.000000$) and Manning normal depth $y_n = 0.121060$~m ($S_f = S_0 = 0.001000$).
+  \item \textbf{Standard Step GVF ($E_1$):} Uniform-flow max error $1.53 \times 10^{-16}$~m; M1 backwater profile verified.
+  \item \textbf{Saint-Venant FVM ($E_2$):} Quiescent lake-at-rest over a Gaussian hump yields $5.55 \times 10^{-17}$~m error; flat-bed M1 profile agrees with Standard Step within $4.15 \times 10^{-5}$~m.
+\end{itemize}

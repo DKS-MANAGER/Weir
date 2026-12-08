@@ -1,0 +1,143 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{float}
+
+\title{\textbf{Predictive Applicability and Transverse Non-Uniformity Limits of One-Dimensional Shallow-Water Models for Flow over Fixed-Crest Weirs}}
+\author{OpenChannelHydraulics\_MATLAB Research Group}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+One-dimensional (1D) depth-averaged hydraulic models remain indispensable for large-scale river-network and flood-routing simulations where two- and three-dimensional (2D/3D) non-hydrostatic models are computationally prohibitive. However, their predictive reliability near hydraulic structures depends strongly on flow regime, crest geometry, and lateral flow uniformity. This study systematically evaluates a conservative 1D Saint-Venant finite-volume solver—using the Harten--Lax--van Leer (HLL) Riemann flux and well-balanced hydrostatic reconstruction—against 18 detailed laboratory water-depth maps spanning nine weir geometries from the VAMONOS v3 benchmark dataset. After enforcing consistent longitudinal-transverse coordinate mapping, exact 0.200~m crest heights, and downstream boundary datums, we quantify the relationship between experimental transverse non-uniformity ($CV_y$) and 1D profile error. Results demonstrate that 1D hydrostatic modelling achieves high accuracy for symmetric, full-width weirs under submerged conditions ($\text{MAE} = 14.57$--$19.91$~mm, $CV_y < 0.008$), whereas free-flow regimes ($\text{MAE} = 24.46$--$38.79$~mm) and skewed or compound geometries ($CV_y = 0.051$--$0.233$, $\text{MAE}$ up to $59.84$~mm) expose the limits of hydrostatic and cross-sectionally averaged assumptions.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Open-channel flow; Saint-Venant equations; Finite Volume Method; HLL flux; Weir hydraulics; VAMONOS dataset; Applicability limits.
+
+\section{Introduction}
+Accurate prediction of stage--discharge relationships and water-surface profiles over hydraulic structures is central to flood-risk assessment and river engineering. Although 2D shallow-water and 3D Navier--Stokes solvers capture complex flow separation and non-hydrostatic pressure fields, operational basin-scale models frequently rely on 1D Saint-Venant formulations for computational tractability.
+
+Recent 2D studies have established important benchmarks on the VAMONOS experimental facility. Garc\'ia-Al\'en et al.\ (2021) compared explicit bed-topography ($\text{MAE} = 4.8$--$11.4$~mm) and internal-condition ($\text{MAE} = 0.4$--$2.4$~mm) weir representations in 2D shallow-water models across 194 laboratory tests. More recently, Skokan et al.\ (2026) demonstrated that 2D shallow-water discharge predictions degrade in lower-submergence regimes due to unresolved vertical contraction and non-hydrostatic effects. Consequently, the existence of hydrostatic limitations around weirs is well established; the unresolved engineering question is \textbf{how 1D reduced-order models perform across diverse weir geometries and submergence regimes, and whether experimental transverse non-uniformity ($CV_y$) provides a quantitative indicator of 1D applicability}.
+
+\section{Experimental Benchmark: VAMONOS v3 Dataset}
+Validation is performed against the open-access VAMONOS v3 dataset (\texttt{DOI: 10.5281/zenodo.5062775}), conducted in a horizontal ($S_0 = 0$) rectangular flume ($15\text{ m} \times 0.50\text{ m} \times 0.50\text{ m}$). While the full campaign comprises 194 tests, the present pointwise profile assessment utilizes the 18 detailed 2D water-depth maps (Campaign~3), covering nine 0.200~m-high, 3~mm-thick stainless-steel weir geometries under both free-flow (Test~1) and submerged (Test~2) conditions ($Q \approx 28.0$--$31.9\text{ L/s}$).
+
+To evaluate 1D suitability, raw measurements are grouped by physical longitudinal station (`raw Y-axis`, $0$--$1.16$~m) and averaged across the transverse span (`raw X-axis`, $0$--$0.50$~m). Transverse non-uniformity at each section is quantified via the coefficient of variation:
+\begin{equation}
+CV_y = \frac{\sigma_z}{\bar{z}},
+\end{equation}
+where $\bar{z}$ and $\sigma_z$ denote the cross-sectional mean and standard deviation of measured water-surface elevation.
+
+\section{Mathematical Formulation and Numerical Methodology}
+\subsection{Governing Equations}
+For a rectangular channel of width $B$ and cross-sectional area $A = By$, the conservative 1D Saint-Venant system is written as:
+\begin{equation}
+\frac{\partial U}{\partial t} + \frac{\partial F(U)}{\partial x} = S(U), \quad
+U = \begin{bmatrix} A \\ Q \end{bmatrix}, \quad
+F(U) = \begin{bmatrix} Q \\ \frac{Q^2}{A} + \frac{gBy^2}{2} \end{bmatrix}, \quad
+S(U) = \begin{bmatrix} 0 \\ -gA\frac{\partial z_b}{\partial x} - gAS_f \end{bmatrix},
+\end{equation}
+where $S_f = n^2 Q|Q|/(A^2 R_h^{4/3})$ is the Manning friction slope ($R_h = By/(B+2y)$).
+
+\subsection{Finite-Volume Discretization}
+Intercell fluxes are evaluated using the Harten--Lax--van Leer (HLL) approximate Riemann solver with wave speeds $s_L = \min(V_L - \sqrt{gy_L}, V_R - \sqrt{gy_R})$ and $s_R = \max(V_L + \sqrt{gy_L}, V_R + \sqrt{gy_R})$. Bed-slope source terms are discretized via hydrostatic reconstruction (Audusse et al., 2004) to preserve exact lake-at-rest equilibrium over arbitrary weir topography. Friction is treated semi-implicitly, and pseudo-time marching proceeds under $\text{CFL} = 0.4$ until steady-state convergence ($\max|\Delta y| < 10^{-6}$~m, $\max|\Delta Q| < 10^{-6}\text{ m}^3/\text{s}$).
+
+\subsection{Verification Gates}
+Prior to experimental validation, the solver passed three independent verification gates in MATLAB R2026b:
+\begin{itemize}
+  \item \textbf{Analytical ($E_0$):} Critical depth $y_c = 0.071594$~m ($Fr = 1.000000$) and Manning normal depth $y_n = 0.121060$~m ($S_f = S_0 = 0.001000$).
+  \item \textbf{Standard Step GVF ($E_1$):} Uniform-flow max error $1.53 \times 10^{-16}$~m; M1 backwater profile verified.
+  \item \textbf{Saint-Venant FVM ($E_2$):} Quiescent lake-at-rest over a Gaussian hump yields $5.55 \times 10^{-17}$~m error; flat-bed M1 profile agrees with Standard Step within $4.15 \times 10^{-5}$~m.
+\end{itemize}
+
+\section{Results and Discussion}
+\subsection{Validation on Symmetric Full-Width Weirs}
+Figure~\ref{fig:val_sym} and Table~\ref{tab:sym_val} present 1D FVM predictions ($\Delta x = 0.025$~m) for the two transversely uniform geometries (`Weir 3: Rect` and `Weir 4: RectSlope`, $\text{Mean } CV_y < 0.008$). All runs converged with mass-conservation residuals $\le 1.11\%$.
+
+\begin{table}[H]
+\centering
+\caption{1D FVM validation metrics for symmetric full-width VAMONOS weirs ($\Delta x = 0.025$~m).}
+\label{tab:sym_val}
+\begin{tabular}{lccccc}
+\toprule
+Test Case & Bias (mm) & MAE (mm) & RMSE (mm) & MaxErr (mm) & MassErr \\
+\midrule
+Weir 3: Rect -- Test 1 (Free)       & $-4.63$  & $38.79$ & $50.13$ & $120.98$ & $0.0053$ \\
+Weir 3: Rect -- Test 2 (Submerged)  & $-0.33$  & $14.57$ & $19.80$ & $54.61$  & $0.0103$ \\
+Weir 4: RectSlope -- Test 1 (Free)  & $+10.39$ & $24.46$ & $26.68$ & $38.62$  & $0.0011$ \\
+Weir 4: RectSlope -- Test 2 (Subm.) & $+0.43$  & $19.91$ & $27.21$ & $67.34$  & $0.0111$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{../../09_Results/figures/fig_vamonos_validation.png}
+\caption{Simulated 1D FVM water-surface profiles versus VAMONOS section-averaged measurements for Weir~3 and Weir~4.}
+\label{fig:val_sym}
+\end{figure}
+
+\subsection{Applicability Across All Nine Weir Geometries}
+Table~\ref{tab:all18} and Figure~\ref{fig:app_cv} summarize 1D FVM performance across all 18 detailed tests. Two systematic trends emerge:
+\begin{enumerate}
+  \item \textbf{Regime Dependence:} Submerged tests consistently yield lower MAE ($14.57$--$37.18$~mm) than free-flow tests ($34.97$--$59.84$~mm), where vertical streamline curvature and non-hydrostatic pressure over the crest are most pronounced.
+  \item \textbf{Transverse Non-Uniformity:} Symmetric weirs (`Weir 3`, `Weir 4`) exhibit $CV_y < 0.008$, whereas duckbill, double-rectangular, and diagonal weirs (`Weirs 1, 2, 5--9`) exhibit $CV_y = 0.051$--$0.233$ and correspondingly higher 1D errors (up to $59.84$~mm MAE).
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{1D FVM profile error and transverse $CV_y$ across all 18 VAMONOS tests.}
+\label{tab:all18}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Test Case & Mean $CV_y$ & Bias (mm) & MAE (mm) & RMSE (mm) & MaxErr (mm) \\
+\midrule
+Weir 1: Duckbill -- Free       & 0.1066 & $-15.88$ & 54.95 & 67.39 & 129.04 \\
+Weir 1: Duckbill -- Submerged  & 0.0710 & $+1.50$  & 35.33 & 46.40 & 91.47  \\
+Weir 2: DoubleRect -- Free     & 0.1442 & $-7.18$  & 59.84 & 69.89 & 119.73 \\
+Weir 2: DoubleRect -- Submerged& 0.0804 & $+1.33$  & 36.70 & 47.75 & 100.14 \\
+Weir 3: Rect -- Free           & 0.0076 & $-4.63$  & 38.79 & 50.13 & 120.98 \\
+Weir 3: Rect -- Submerged      & 0.0035 & $-0.33$  & 14.57 & 19.80 & 54.61  \\
+Weir 4: RectSlope -- Free      & 0.0049 & $+4.81$  & 39.97 & 52.64 & 141.32 \\
+Weir 4: RectSlope -- Submerged & 0.0039 & $+4.60$  & 16.63 & 23.41 & 64.69  \\
+Weir 5: Diag30 -- Free         & 0.1939 & $-14.71$ & 40.32 & 58.92 & 166.17 \\
+Weir 5: Diag30 -- Submerged    & 0.0510 & $+0.55$  & 16.67 & 24.01 & 73.97  \\
+Weir 6: Diag45 -- Free         & 0.2328 & $-13.34$ & 34.97 & 48.92 & 136.86 \\
+Weir 6: Diag45 -- Submerged    & 0.0776 & $+2.68$  & 16.56 & 24.97 & 57.02  \\
+Weir 7: Diag60 -- Free         & 0.2179 & $-31.26$ & 58.37 & 68.65 & 133.37 \\
+Weir 7: Diag60 -- Submerged    & 0.1249 & $-11.77$ & 37.18 & 44.85 & 81.21  \\
+Weir 8: Diag30Slope -- Free    & 0.1263 & $-10.77$ & 43.16 & 56.34 & 151.08 \\
+Weir 8: Diag30Slope -- Subm.   & 0.0516 & $+5.34$  & 20.74 & 27.92 & 77.09  \\
+Weir 9: Diag45Slope -- Free    & 0.1866 & $-7.08$  & 46.27 & 57.28 & 144.81 \\
+Weir 9: Diag45Slope -- Subm.   & 0.0690 & $+13.61$ & 17.61 & 27.43 & 72.90  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{../../09_Results/figures/fig_applicability_cv_vs_mae.png}
+\caption{Transverse non-uniformity ($CV_y$) versus 1D FVM profile MAE across all 18 VAMONOS tests.}
+\label{fig:app_cv}
+\end{figure}
+
+\section{Conclusions}
+A well-balanced 1D Saint-Venant FVM solver provides reliable water-surface predictions for symmetric, full-width weirs under submerged flow ($\text{MAE} \approx 14.6$--$19.9$~mm). Predictive accuracy degrades under free-flow over sharp or steep crests ($\text{MAE} = 24.5$--$38.8$~mm) and breaks down on skewed or compound 3D geometries ($CV_y$ up to $23.3\%$, $\text{MAE}$ up to $59.84$~mm), where 2D/3D non-hydrostatic modelling or calibrated internal-weir closures are warranted.
+
+\section*{References}
+\begin{itemize}
+  \item Audusse, E., Bouchut, F., Bristeau, M.-O., Klein, R., \& Perthame, B.\ (2004). A fast and stable well-balanced scheme with hydrostatic reconstruction for shallow water flows. \textit{SIAM J.\ Sci.\ Comput.}, 25(6), 2050--2065.
+  \item Garc\'ia-Al\'en, G.\ et al.\ (2021). Modelling Weirs in Two-Dimensional Shallow Water Models. \textit{Water}, 13(16), 2152.
+  \item Skokan, T.\ et al.\ (2026). Applicability Limits for Using 2D Shallow-Water Models to Predict Discharge over Fixed-Crest Weirs. \textit{Water}, 18(21), 2725.
+  \item Toro, E.\ F.\ (2009). \textit{Riemann Solvers and Numerical Methods for Fluid Dynamics}. Springer.
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,12 @@
+\section{Literature Review}
+\subsection{Fundamental Weir Hydraulics}
+Classical open-channel theory \cite{chow1959,henderson1966,bos1989} establishes specific energy, critical depth, and empirical discharge coefficients for broad-crested and sharp-crested weirs under free and submerged flow.
+
+\subsection{One-Dimensional Saint-Venant Modelling}
+Conservative finite-volume discretizations with approximate Riemann solvers, such as the HLL flux \cite{toro2009}, provide shock-capturing capability across transcritical transitions, while hydrostatic reconstruction \cite{audusse2004} ensures well-balanced bed-slope treatment.
+
+\subsection{Weir Representation: Topography vs.\ Internal Boundary}
+Garc\'ia-Al\'en et al.\ \cite{garciaalen2021} compared explicit bed-topography ($\text{MAE} = 4.8$--$11.4$~mm) and internal-condition ($\text{MAE} = 0.4$--$2.4$~mm) weir representations in 2D shallow-water models across 194 VAMONOS experiments.
+
+\subsection{Limitations of Hydrostatic Shallow-Water Models}
+Skokan et al.\ \cite{skokan2026} demonstrated that 2D shallow-water discharge predictions degrade in lower-submergence regimes due to unresolved vertical contraction and non-hydrostatic effects. Building on these 2D studies, the present work scopes its novelty to 1D reduced-order applicability and transverse non-uniformity ($CV_y$).

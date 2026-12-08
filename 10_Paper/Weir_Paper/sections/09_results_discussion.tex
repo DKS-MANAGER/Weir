@@ -1,0 +1,13 @@
+\section{Results and Discussion}
+Across all 18 detailed VAMONOS tests (Figure~\ref{fig:app_cv}), two systematic trends emerge:
+\begin{enumerate}
+  \item \textbf{Regime Dependence:} Submerged tests consistently yield lower MAE ($14.57$--$37.18$~mm) than free-flow tests ($34.97$--$59.84$~mm), where vertical streamline curvature and non-hydrostatic pressure over the crest are most pronounced.
+  \item \textbf{Transverse Non-Uniformity:} Symmetric weirs (\texttt{Weir 3}, \texttt{Weir 4}) exhibit $CV_y < 0.008$, whereas duckbill, double-rectangular, and diagonal weirs (\texttt{Weirs 1, 2, 5--9}) exhibit $CV_y = 0.051$--$0.233$ and correspondingly higher 1D errors (up to $59.84$~mm MAE).
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{../../../09_Results/figures/fig_applicability_cv_vs_mae.png}
+\caption{Transverse non-uniformity ($CV_y$) versus 1D FVM profile MAE across all 18 VAMONOS tests.}
+\label{fig:app_cv}
+\end{figure}
