@@ -1,7 +1,2 @@
 \section{Engineering Applicability}
-Based on the 18-test VAMONOS evaluation, 1D Saint-Venant FVM modelling is reliable ($\text{MAE} \approx 14.6$--$19.9$~mm) when:
-\begin{itemize}
-  \item The weir spans the full channel width symmetrically ($CV_y < 0.01$).
-  \item The flow is submerged, reducing vertical contraction and non-hydrostatic crest effects.
-\end{itemize}
-Conversely, free-flow regimes over sharp/sloping crests ($\text{MAE} = 24.5$--$38.8$~mm) and skewed or compound 3D geometries ($CV_y > 0.05$, $\text{MAE}$ up to $59.84$~mm) require calibrated internal-weir closures or 2D/3D non-hydrostatic CFD.
+Based on the VAMONOS Campaign~3 evaluation, 1D hydraulic modelling is directly applicable ($\text{MAE} \approx 19.2$--$31.7$~mm) when the weir spans the full channel width symmetrically ($CV_y < 0.01$, Weirs~3 and 4). Skewed or compound 3D geometries (\texttt{Weirs 1, 2, 5--9}, $CV_y = 0.051$--$0.233$) exhibit substantial lateral water-surface variation across the central flume span and require 2D/3D modelling unless a validated 1D equivalent reduction is established.

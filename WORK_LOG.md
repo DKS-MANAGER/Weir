@@ -45,5 +45,11 @@
   - Saved `09_Results/tables/all_weirs_1d_applicability.csv` and `09_Results/figures/fig_applicability_cv_vs_mae.png`.
   - Submerged MAE (`14.57–37.18 mm`) is consistently lower than Free-flow MAE (`34.97–59.84 mm`).
 
-## Phase 7: Manuscript Preparation (`10_Paper/`)
-- Created `10_Paper/manuscript/manuscript_outline.md` (11-section structure).
+## Phase 7: Audit Repairs (Gates 1–6) & Manuscript Preparation (`10_Paper/Weir_Paper/`)
+- **Gate 1 (`read_vamonos_data.m`):** Added axis-range and `Y=0` header assertions; all 18 VAMONOS files pass.
+- **Gates 2–4 (`experimental_validation.m`, `solve_internal_weir_steady.m`, `submergence_analysis.m`):** Aligned domain to exact `1.2 m` measurement window (`x = 1.2 m == Y=0`), coupled `internal_weir.m` with `standard_step.m` (`MassErr = 0`), and enforced `info.converged`.
+- **Gate 5 (`grid_independence.m`):** Weir 4 refinement `dx = 0.05 -> 0.025 -> 0.0125 m` gives `y_up = 0.31062 -> 0.31301 -> 0.31491 m`; `CFL = 0.2, 0.4, 0.5` gives `0.313008 m`.
+- **Gate 6 (Final Validated Results):**
+  - `Weir 3: Rect` (Steady internal-weir): Free `MAE = 31.71 mm`, Submerged `MAE = 19.19 mm` (`MassErr = 0.0000`).
+  - `Weir 4: RectSlope` (Topography FVM): Free `MAE = 21.30 mm`, Submerged `MAE = 19.25 mm` (`MassErr <= 0.0004`).
+- **LaTeX:** Created modular `10_Paper/Weir_Paper/` (`main.tex`, `references.bib`, `sections/01_introduction.tex`–`11_conclusions.tex`).

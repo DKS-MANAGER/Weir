@@ -8,7 +8,7 @@
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{float}
 
-\title{\textbf{Predictive Assessment of One-Dimensional Hydraulic Models for Flow over Different Weir Geometries under Free and Submerged Conditions}}
+\title{\textbf{Predictive Performance and Applicability of One-Dimensional Hydraulic Representations for Laboratory Weir Flows: A VAMONOS Benchmark Assessment}}
 \author{OpenChannelHydraulics\_MATLAB Research Group}
 \date{December 2026}
 
@@ -16,7 +16,7 @@
 \maketitle
 
 \begin{abstract}
-One-dimensional (1D) depth-averaged hydraulic models remain essential for basin-scale river and flood-routing simulations where two- and three-dimensional (2D/3D) non-hydrostatic solvers are computationally prohibitive. This study evaluates a conservative 1D Saint-Venant finite-volume solver—using the Harten--Lax--van Leer (HLL) Riemann flux and well-balanced hydrostatic reconstruction—against 18 detailed laboratory water-depth maps spanning nine weir geometries from the VAMONOS v3 dataset. After enforcing physical longitudinal--transverse coordinate mapping, exact 0.200~m crest heights, and downstream boundary datums, we quantify the relationship between experimental transverse non-uniformity ($CV_y$) and 1D profile error. Results show that 1D hydrostatic modelling achieves strong accuracy for symmetric, full-width weirs under submerged flow ($\text{MAE} = 14.57$--$19.91$~mm, $CV_y < 0.008$), whereas free-flow regimes ($\text{MAE} = 24.46$--$38.79$~mm) and skewed or compound geometries ($CV_y = 0.051$--$0.233$, $\text{MAE}$ up to $59.84$~mm) define clear limits of 1D applicability.
+One-dimensional (1D) hydraulic models remain essential for basin-scale river and flood-routing simulations where two- and three-dimensional (2D/3D) non-hydrostatic solvers are computationally prohibitive. This study evaluates two 1D hydraulic representations against symmetric full-width weir tests from Campaign~3 of the VAMONOS v3 dataset: (1) a steady split-reach Standard-Step model coupled with the two-branch internal-weir relation of Garc\'ia-Al\'en et al.\ (2021) for the 3~mm rectangular plate (Weir~3), and (2) a conservative 1D Saint-Venant finite-volume (FVM-HLL) solver with hydrostatic reconstruction for the sloped rectangular weir (Weir~4). Over the 1.2~m measurement window with consistent downstream boundary datums, Weir~3 yields $\text{MAE} = 31.71$~mm (free) and $19.19$~mm (partially submerged), while Weir~4 yields $\text{MAE} = 21.30$~mm (free) and $19.25$~mm (partially submerged). Descriptive transverse non-uniformity ($CV_y$) across all 18 Campaign~3 maps (spanning the central $\approx 48$--$450$~mm width) confirms that symmetric Weirs~3--4 ($CV_y < 0.008$) are laterally uniform, whereas skewed/compound Weirs~1, 2, and 5--9 ($CV_y = 0.051$--$0.233$) require 2D/3D representation.
 \end{abstract}
 
 \noindent\textbf{Keywords:} Open-channel flow; Saint-Venant equations; Finite Volume Method; HLL flux; Weir hydraulics; VAMONOS dataset; Applicability limits.

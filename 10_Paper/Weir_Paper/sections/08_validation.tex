@@ -1,25 +1,26 @@
 \section{Experimental Validation}
-Table~\ref{tab:sym_val} and Figure~\ref{fig:val_sym} present 1D FVM validation ($\Delta x = 0.025$~m) for the two transversely uniform VAMONOS geometries (\texttt{Weir 3: Rect} and \texttt{Weir 4: RectSlope}, $\text{Mean } CV_y < 0.008$). All runs converged with mass-conservation residuals $\le 1.11\%$.
+Table~\ref{tab:sym_val} and Figure~\ref{fig:val_sym} present 1D validation ($\Delta x = 0.025$~m, $1.2$~m measurement window) for the two transversely uniform VAMONOS geometries (\texttt{Weir 3: Rect} and \texttt{Weir 4: RectSlope}, $\text{Mean } CV_y < 0.008$). Note that Weir~3 uses the steady split-reach Standard-Step solver with the internal-weir closure ($C_d = 1.99\text{ m}^{1/2}/\text{s}$), whereas Weir~4 uses the 1D Saint-Venant FVM-HLL topography solver. Accordingly, the last column reports the internal-closure residual for Weir~3 and the outlet-to-inlet discharge mismatch for Weir~4.
 
 \begin{table}[H]
 \centering
-\caption{1D FVM validation metrics for symmetric full-width VAMONOS weirs ($\Delta x = 0.025$~m).}
+\caption{1D validation metrics for symmetric full-width VAMONOS weirs ($\Delta x = 0.025$~m).}
 \label{tab:sym_val}
-\begin{tabular}{lccccc}
+\small
+\begin{tabular}{llccccc}
 \toprule
-Test Case & Bias (mm) & MAE (mm) & RMSE (mm) & MaxErr (mm) & MassErr \\
+Test Case & Method & Bias (mm) & MAE (mm) & RMSE (mm) & MaxErr (mm) & Closure / $Q$ Err \\
 \midrule
-Weir 3: Rect -- Test 1 (Free)       & $-9.26$  & $31.71$ & $48.11$ & $117.93$ & $0.0000$ \\
-Weir 3: Rect -- Test 2 (Submerged)  & $+7.00$  & $19.19$ & $25.87$ & $50.38$  & $0.0000$ \\
-Weir 4: RectSlope -- Test 1 (Free)  & $+8.14$  & $21.30$ & $24.45$ & $38.75$  & $0.0002$ \\
-Weir 4: RectSlope -- Test 2 (Subm.) & $+0.13$  & $19.25$ & $27.08$ & $71.30$  & $0.0004$ \\
+Weir 3 -- Test 1 (Free)       & Split-Reach GVF (Int.) & $-9.26$ & $31.71$ & $48.11$ & $117.93$ & $3.58\times 10^{-16}$ \\
+Weir 3 -- Test 2 (Part.\ Subm.)& Split-Reach GVF (Int.) & $+7.00$ & $19.19$ & $25.87$ & $50.38$  & $1.20\times 10^{-16}$ \\
+Weir 4 -- Test 1 (Free)       & 1D SV-FVM (Topo.)      & $+8.14$ & $21.30$ & $24.45$ & $38.75$  & $2.41\times 10^{-4}$ \\
+Weir 4 -- Test 2 (Part.\ Subm.)& 1D SV-FVM (Topo.)      & $+0.13$ & $19.25$ & $27.08$ & $71.30$  & $4.15\times 10^{-4}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.88\textwidth]{../../../09_Results/figures/fig_vamonos_validation.png}
-\caption{Simulated 1D FVM water-surface profiles versus VAMONOS section-averaged measurements for Weir~3 and Weir~4.}
+\includegraphics[width=0.88\textwidth]{../../09_Results/figures/fig_vamonos_validation.png}
+\caption{Simulated 1D water-surface profiles versus VAMONOS section-averaged measurements for Weir~3 (Steady Split-Reach Internal) and Weir~4 (1D SV-FVM Topography).}
 \label{fig:val_sym}
 \end{figure}

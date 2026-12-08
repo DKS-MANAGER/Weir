@@ -1,6 +1,6 @@
 function experimental_validation()
-% EXPERIMENTAL_VALIDATION Validate 1D FVM on Weir 3 (coupled internal) & Weir 4 (topography)
-%   over the exact 1.2 m VAMONOS measurement window (outlet at x = 1.2 m == raw Y = 0).
+% EXPERIMENTAL_VALIDATION Validate Weir 3 (Steady Split-Reach Internal-Weir)
+%   and Weir 4 (1D Saint-Venant Topography FVM) over the 1.2 m VAMONOS window.
     setup_project();
     p = parameters();
     baseDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
@@ -13,19 +13,20 @@ function experimental_validation()
     i_weir = find(x >= x_weir, 1);
 
     cases = { ...
-        'Weir3-Rect\W3Test1_Result.txt',      'internal', 1.99; ...
-        'Weir3-Rect\W3Test2_Result.txt',      'internal', 1.99; ...
-        'Weir4-RectSlope\W4Test1_Result.txt', 'topo',     0.0;  ...
-        'Weir4-RectSlope\W4Test2_Result.txt', 'topo',     0.0   ...
+        'Weir3-Rect\W3Test1_Result.txt',      'Steady_SplitReach_Internal', 1.99; ...
+        'Weir3-Rect\W3Test2_Result.txt',      'Steady_SplitReach_Internal', 1.99; ...
+        'Weir4-RectSlope\W4Test1_Result.txt', '1D_SaintVenant_FVM_Topo',    0.0;  ...
+        'Weir4-RectSlope\W4Test2_Result.txt', '1D_SaintVenant_FVM_Topo',    0.0   ...
     };
 
     nC = size(cases, 1);
     c_names = cell(nC, 1);
+    methods = cases(:, 2);
     Bias_mm = zeros(nC, 1);
     MAE_mm = zeros(nC, 1);
     RMSE_mm = zeros(nC, 1);
     MaxErr_mm = zeros(nC, 1);
-    MassErr = zeros(nC, 1);
+    RelQErr = zeros(nC, 1);
 
     opts.CFL = 0.4; opts.max_iter = 150000; opts.tol_y = 1e-6; opts.tol_q = 1e-6;
 
@@ -35,7 +36,7 @@ function experimental_validation()
         c_names{k} = t.title;
         y_down = t.z_sec_mean_m(1); % raw Y = 0 -> x = 1.2 m (exact outlet)
 
-        if strcmp(cases{k, 2}, 'internal')
+        if strcmp(cases{k, 2}, 'Steady_SplitReach_Internal')
             zb = zeros(size(x));
             [y_sv, ~, info] = solve_internal_weir_steady(x, zb, p.B, p.n, t.Q_m3s, y_down, i_weir, 0.200, cases{k, 3});
         else
@@ -53,7 +54,7 @@ function experimental_validation()
         MAE_mm(k) = m.MAE * 1000;
         RMSE_mm(k) = m.RMSE * 1000;
         MaxErr_mm(k) = m.MaxErr * 1000;
-        MassErr(k) = info.mass_err;
+        RelQErr(k) = info.mass_err;
 
         subplot(2, 2, k);
         plot(x, y_sv + zb, 'b-', 'LineWidth', 1.4); hold on;
@@ -66,8 +67,8 @@ function experimental_validation()
     saveas(fig, fullfile(outDir, 'figures', 'fig_vamonos_validation.png'));
     close(fig);
 
-    T_val = table(c_names, Bias_mm, MAE_mm, RMSE_mm, MaxErr_mm, MassErr, ...
-        'VariableNames', {'Test', 'Bias_mm', 'MAE_mm', 'RMSE_mm', 'MaxErr_mm', 'MassErr'});
+    T_val = table(c_names, methods, Bias_mm, MAE_mm, RMSE_mm, MaxErr_mm, RelQErr, ...
+        'VariableNames', {'Test', 'Method', 'Bias_mm', 'MAE_mm', 'RMSE_mm', 'MaxErr_mm', 'RelClosure_or_OutletQ_Err'});
     writetable(T_val, fullfile(outDir, 'tables', 'experimental_validation.csv'));
     disp(T_val);
 end
