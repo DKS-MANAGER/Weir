@@ -21,6 +21,8 @@ function [y, Q, info] = shallow_water(x, zb, B, n, Q_in, y_down, opts)
 
     t = 0;
     converged = false;
+    clip_vol = 0.0;
+    flux_mass_err = NaN;
     for iter = 1:max_iter
         V = Q ./ max(A, B * 1e-6);
         c = sqrt(g * max(y, 0));
@@ -58,11 +60,15 @@ function [y, Q, info] = shallow_water(x, zb, B, n, Q_in, y_down, opts)
         Q_rhs = Q - (dt / dx) * (F(2, 2:end) - F(2, 1:end-1)) + (dt / dx) * S_bed;
         Q_new = Q_rhs ./ (1 + dt * Sf_coeff);
 
-        y_new = max(A_new / B, 1e-6);
+        y_raw = A_new / B;
+        clipped = max(1e-6 - y_raw, 0.0);
+        clip_vol = clip_vol + sum(clipped) * B * dx;
+        y_new = max(y_raw, 1e-6);
         A_new = B * y_new;
 
         dy_max = max(abs(y_new - y));
         dq_max = max(abs(Q_new - Q));
+        flux_mass_err = abs(F(1, end) - F(1, 1)) / max(abs(Q_in), 1e-12);
 
         y = y_new;
         Q = Q_new;
@@ -70,7 +76,7 @@ function [y, Q, info] = shallow_water(x, zb, B, n, Q_in, y_down, opts)
         t = t + dt;
 
         if dy_max < tol_y && dq_max < tol_q && iter > 50
-            converged = true;
+            converged = (Q_in == 0) || (flux_mass_err < 1e-2);
             break;
         end
     end
@@ -78,6 +84,8 @@ function [y, Q, info] = shallow_water(x, zb, B, n, Q_in, y_down, opts)
     info.converged = converged;
     info.iter = iter;
     info.t = t;
+    info.flux_mass_err = flux_mass_err;
+    info.clip_vol = clip_vol;
     info.mass_err = abs(Q(end) - Q_in) / max(abs(Q_in), 1e-12);
 end
 
