@@ -1,0 +1,10 @@
+weir_id,shape_description,P_m,Lc_m,B_m,Lambda_p,theta_c_deg,N_segments
+W1,Duckbill compound,0.200,1.312,0.500,2.624,0.0,5
+W2,DoubleRect compound,0.200,1.000,0.500,2.000,0.0,3
+W3,Rectangular sharp plate,0.200,0.500,0.500,1.000,0.0,1
+W4,Rectangular with downstream slope,0.200,0.500,0.500,1.000,0.0,2
+W5,Diagonal plate 30 deg,0.200,0.5774,0.500,1.1547,30.0,1
+W6,Diagonal plate 45 deg,0.200,0.7071,0.500,1.4142,45.0,1
+W7,Diagonal plate 60 deg,0.200,1.0000,0.500,2.0000,60.0,1
+W8,Diagonal 30 deg with slope,0.200,0.5774,0.500,1.1547,30.0,2
+W9,Diagonal 45 deg with slope,0.198,0.7071,0.500,1.4142,45.0,2

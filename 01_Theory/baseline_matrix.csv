@@ -1,0 +1,10 @@
+model_id,reference,scope,applicable_weirs,skew_handling,submergence_handling
+chow_1959,"Chow (1959)",1D Standard Step gradually varied flow,W1-W9,None,Empirical downstream rating curve
+wols_2006,"Wols et al. (2006)",Oblique weir velocity decomposition,W5,W6,W7,Geometric projection factor cos(theta),Simplified submergence factor
+kabiri_samani_2010,"Kabiri-Samani et al. (2010)",Oblique sharp-crested weir discharge,W5,W6,W7,Effective length Lc=B/cos(theta),Submergence threshold r=0.67
+borghei_2003,"Borghei (2003, 2006)",Oblique weir discharge coefficient,W5,W6,W7,Angle-based Cd correction,Free and submerged branches
+garcia_alen_2021,"García-Alén et al. (2021)",Sharp piecewise IBC discharge,W1-W9,None (uses full width B),Two-branch: r<0.67 free, r>=0.67 submerged
+azimi_2013,"Azimi et al. (2013)",Finite-crest weir with ramps,W4,W8,W9,Ramp length correction,Free and submerged with ramp
+yildiz_2025,"Yildiz & Uijttewaal (2025)",Compound weir free flow,W1,W2,Lateral redistribution across width,Free flow only
+yildiz_2026,"Yildiz & Uijttewaal (2026)",Compound weir submerged flow,W1,W2,Downstream momentum balance,Submerged with correction psi
+proposed_gibc,"This Work (2026)",Planform-aware conservative 1D G-IBC,W1-W9 (All 9 geometries),Explicit skew projection theta,Unified width-integrated submergence phi(Sr)
